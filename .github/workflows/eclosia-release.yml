@@ -56,11 +56,12 @@ jobs:
           }
           Path('keystore.properties').write_text(''.join(f'{k}={escape(v)}\n' for k, v in values.items()))
           PY
-      - name: Test update rules and compile signed arm64 APK
+      - name: Test update rules
         run: |
           chmod +x gradlew
-          ./gradlew :app:testDebugUnitTest --tests '*EclosiaVersionTest' --tests '*UpdatePromptRulesTest' --tests '*UpdateApkFilesTest' --tests '*UpdateApkSelectionTest' --tests '*PrivilegedAccessRulesTest' --console=plain
-          ./gradlew :app:assembleRelease --console=plain
+          ./gradlew :app:testReleaseUnitTest --tests '*EclosiaVersionTest' --tests '*UpdatePromptRulesTest' --tests '*UpdateApkFilesTest' --tests '*UpdateApkSelectionTest' --tests '*PrivilegedAccessRulesTest' --tests '*NavAvailabilityTest' --console=plain
+      - name: Compile signed arm64 APK
+        run: ./gradlew :app:assembleRelease --console=plain
       - name: Prepare release files
         shell: bash
         run: |
