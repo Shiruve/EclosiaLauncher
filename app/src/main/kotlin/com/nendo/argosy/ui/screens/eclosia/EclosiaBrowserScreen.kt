@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -34,11 +35,27 @@ import com.nendo.argosy.ui.input.*
 import com.nendo.argosy.ui.navigation.Screen
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.scaled
-import com.nendo.argosy.ui.theme.generated.ColorTokens
 import com.nendo.argosy.ui.theme.generated.DimensionTokens
 import com.nendo.argosy.ui.util.clickableNoFocus
 
-private val Paint get() = ColorTokens.Domain.Eclosia
+private data class EclosiaPalette(
+    val purple: androidx.compose.ui.graphics.Color,
+    val paper: androidx.compose.ui.graphics.Color,
+    val ink: androidx.compose.ui.graphics.Color,
+    val white: androidx.compose.ui.graphics.Color,
+    val dots: androidx.compose.ui.graphics.Color,
+    val muted: androidx.compose.ui.graphics.Color,
+    val lavender: androidx.compose.ui.graphics.Color,
+    val onPrimary: androidx.compose.ui.graphics.Color
+)
+
+@Composable
+private fun eclosiaPalette(): EclosiaPalette {
+    val scheme = MaterialTheme.colorScheme
+    return EclosiaPalette(scheme.primary, scheme.background, scheme.onSurface,
+        scheme.surface, scheme.outlineVariant, scheme.onSurfaceVariant,
+        scheme.surfaceVariant, scheme.onPrimary)
+}
 
 @Composable
 fun EclosiaBrowserScreen(
@@ -104,47 +121,48 @@ internal fun EclosiaBrowserContent(
     openTile: (Int) -> Unit, openDock: (Int) -> Unit,
     onBack: () -> Unit, onHome: () -> Unit
 ) {
+    val paint = eclosiaPalette()
     val selected = state.tiles.getOrNull(focus)
     val columns = DimensionTokens.Layout.eclosiaColumns
     val grid = rememberLazyGridState()
     LaunchedEffect(focus, state.tiles.size) { if (state.tiles.isNotEmpty()) grid.animateScrollToItem(focus.coerceAtMost(state.tiles.lastIndex)) }
-    BoxWithConstraints(Modifier.fillMaxSize().background(Paint.paper)) {
+    BoxWithConstraints(Modifier.fillMaxSize().background(paint.paper)) {
         EclosiaDots(Modifier.fillMaxSize())
-        val compact = maxHeight < DimensionTokens.Layout.eclosiaHeroWidth.dp.scaled()
+        val compact = maxHeight < DimensionTokens.Layout.eclosiaCompactHeight.dp.scaled()
         Column(Modifier.fillMaxSize().padding(Dimens.spacingMd), horizontalAlignment = Alignment.CenterHorizontally) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                Surface(shape = RoundedCornerShape(Dimens.radiusPill), color = Paint.purple,
+                Surface(shape = RoundedCornerShape(Dimens.radiusPill), color = paint.purple,
                     modifier = Modifier.clickableNoFocus { onHome() }) {
                     Row(Modifier.padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingSm), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(painterResource(R.drawable.eclosia_tulip), null, Modifier.size(Dimens.iconSm), tint = Paint.white)
+                        Icon(painterResource(R.drawable.eclosia_tulip), null, Modifier.size(Dimens.iconSm), tint = paint.onPrimary)
                         Spacer(Modifier.width(Dimens.spacingSm))
-                        Text(stringResource(R.string.eclosia_brand), color = Paint.white, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.eclosia_brand), color = paint.onPrimary, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                     }
                 }
-                Text(stringResource(R.string.eclosia_shoulder_hint), color = Paint.muted, style = MaterialTheme.typography.labelSmall)
+                Text(stringResource(R.string.eclosia_shoulder_hint), color = paint.muted, style = MaterialTheme.typography.labelSmall)
             }
             if (!compact && !presentationTakesSlotsState()) {
                 EclosiaStage(selected, Modifier.fillMaxWidth().height(DimensionTokens.Layout.eclosiaStage.dp.scaled()).padding(vertical = Dimens.spacingSm))
             }
-            Surface(shape = RoundedCornerShape(Dimens.radiusPill), color = Paint.white,
+            Surface(shape = RoundedCornerShape(Dimens.radiusPill), color = paint.white,
                 modifier = Modifier.padding(vertical = Dimens.spacingSm)) {
                 Row(Modifier.padding(horizontal = Dimens.spacingLg, vertical = Dimens.spacingSm), verticalAlignment = Alignment.CenterVertically) {
                     if (state.platformTitle != null || state.section != 0) {
-                        Icon(Icons.Rounded.ArrowBack, stringResource(R.string.eclosia_platforms), Modifier.size(Dimens.iconSm).clickableNoFocus { onBack() }, tint = Paint.purple)
+                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.eclosia_platforms), Modifier.size(Dimens.iconSm).clickableNoFocus { onBack() }, tint = paint.purple)
                         Spacer(Modifier.width(Dimens.spacingSm))
                     }
-                    Text(selected?.title ?: state.platformTitle ?: stringResource(sectionLabel(state.section)), color = Paint.ink,
+                    Text(selected?.title ?: state.platformTitle ?: stringResource(sectionLabel(state.section)), color = paint.ink,
                         style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.Bold)
                 }
             }
             Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                 when {
-                    state.loading -> CircularProgressIndicator(color = Paint.purple)
-                    state.error -> Text(stringResource(R.string.eclosia_error), color = Paint.ink)
+                    state.loading -> CircularProgressIndicator(color = paint.purple)
+                    state.error -> Text(stringResource(R.string.eclosia_error), color = paint.ink)
                     state.tiles.isEmpty() -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(Icons.Rounded.FolderOpen, null, Modifier.size(Dimens.iconXl), tint = Paint.purple)
-                        Text(stringResource(R.string.eclosia_empty), color = Paint.ink, style = MaterialTheme.typography.titleMedium)
-                        Text(stringResource(R.string.eclosia_empty_help), color = Paint.muted, style = MaterialTheme.typography.bodySmall)
+                        Icon(Icons.Rounded.FolderOpen, null, Modifier.size(Dimens.iconXl), tint = paint.purple)
+                        Text(stringResource(R.string.eclosia_empty), color = paint.ink, style = MaterialTheme.typography.titleMedium)
+                        Text(stringResource(R.string.eclosia_empty_help), color = paint.muted, style = MaterialTheme.typography.bodySmall)
                     }
                     else -> LazyVerticalGrid(columns = GridCells.Fixed(columns), state = grid,
                         modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(Dimens.spacingSm),
@@ -153,34 +171,34 @@ internal fun EclosiaBrowserContent(
                             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.clickableNoFocus { openTile(index) }) {
                                 Box(Modifier.widthIn(max = DimensionTokens.Layout.eclosiaTile.dp.scaled()).fillMaxWidth().aspectRatio(1f)
                                     .shadow(if (focus == index && dock == null) Dimens.spacingSm else Dimens.spacingXs, RoundedCornerShape(Dimens.radiusXl))
-                                    .clip(RoundedCornerShape(Dimens.radiusXl)).background(Paint.white)
-                                    .then(if (focus == index && dock == null) Modifier.border(DimensionTokens.Layout.eclosiaFocusBorder.dp.scaled(), Paint.purple, RoundedCornerShape(Dimens.radiusXl)) else Modifier)
+                                    .clip(RoundedCornerShape(Dimens.radiusXl)).background(paint.white)
+                                    .then(if (focus == index && dock == null) Modifier.border(DimensionTokens.Layout.eclosiaFocusBorder.dp.scaled(), paint.purple, RoundedCornerShape(Dimens.radiusXl)) else Modifier)
                                     .padding(Dimens.spacingXs), contentAlignment = Alignment.Center) {
                                     if (tile.icon != null) AsyncImage(tile.icon, tile.title, Modifier.fillMaxSize().clip(RoundedCornerShape(Dimens.radiusLg)), contentScale = if (tile.game) ContentScale.Crop else ContentScale.Fit)
-                                    else Icon(if (tile.game) Icons.Rounded.SportsEsports else Icons.Rounded.Folder, null, Modifier.size(Dimens.iconXl), tint = Paint.purple)
+                                    else Icon(if (tile.game) Icons.Rounded.SportsEsports else Icons.Rounded.Folder, null, Modifier.size(Dimens.iconXl), tint = paint.purple)
                                     if (tile.game && (tile.installed || tile.remote)) Icon(if (tile.installed) Icons.Rounded.CheckCircle else Icons.Rounded.CloudDownload,
                                         stringResource(if (tile.installed) R.string.eclosia_installed else R.string.eclosia_cloud),
-                                        Modifier.align(Alignment.BottomEnd).background(Paint.white, RoundedCornerShape(Dimens.radiusPill)).padding(Dimens.spacingXs).size(Dimens.iconSm), tint = Paint.purple)
+                                        Modifier.align(Alignment.BottomEnd).background(paint.white, RoundedCornerShape(Dimens.radiusPill)).padding(Dimens.spacingXs).size(Dimens.iconSm), tint = paint.purple)
                                 }
-                                Text(tile.title, color = Paint.ink, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                Text(tile.title, color = paint.ink, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis,
                                     modifier = Modifier.padding(top = Dimens.spacingXs))
-                                if (!tile.game) Text(stringResource(R.string.eclosia_game_count, tile.count), color = Paint.muted, style = MaterialTheme.typography.labelSmall)
+                                if (!tile.game) Text(stringResource(R.string.eclosia_game_count, tile.count), color = paint.muted, style = MaterialTheme.typography.labelSmall)
                             }
                         }
                     }
                 }
             }
-            Surface(shape = RoundedCornerShape(Dimens.radiusPill), color = Paint.white, shadowElevation = Dimens.spacingXs,
+            Surface(shape = RoundedCornerShape(Dimens.radiusPill), color = paint.white, shadowElevation = Dimens.spacingXs,
                 modifier = Modifier.padding(top = Dimens.spacingSm).widthIn(max = DimensionTokens.Layout.eclosiaDock.dp.scaled() * EclosiaBrowserViewModel.DOCK_COUNT + Dimens.spacingXs * (EclosiaBrowserViewModel.DOCK_COUNT + 1)).fillMaxWidth()) {
                 Row(Modifier.padding(Dimens.spacingXs), horizontalArrangement = Arrangement.spacedBy(Dimens.spacingXs)) {
                     val icons = listOf(Icons.Rounded.Folder, Icons.Rounded.Apps, Icons.Rounded.Favorite, Icons.Rounded.Download, Icons.Rounded.Search, Icons.Rounded.Settings)
                     val labels = listOf(R.string.eclosia_platforms, R.string.eclosia_all, R.string.eclosia_favorites, R.string.eclosia_downloads, R.string.eclosia_search, R.string.eclosia_settings)
                     icons.forEachIndexed { index, icon ->
                         Box(Modifier.weight(1f).aspectRatio(1f).clip(RoundedCornerShape(Dimens.radiusPill))
-                            .background(if (dock == index || (dock == null && state.section == index && state.platformTitle == null)) Paint.lavender else Paint.white)
-                            .then(if (dock == index) Modifier.border(DimensionTokens.Layout.eclosiaFocusBorder.dp.scaled(), Paint.purple, RoundedCornerShape(Dimens.radiusPill)) else Modifier)
+                            .background(if (dock == index || (dock == null && state.section == index && state.platformTitle == null)) paint.lavender else paint.white)
+                            .then(if (dock == index) Modifier.border(DimensionTokens.Layout.eclosiaFocusBorder.dp.scaled(), paint.purple, RoundedCornerShape(Dimens.radiusPill)) else Modifier)
                             .clickableNoFocus { openDock(index) }, contentAlignment = Alignment.Center) {
-                            Icon(icon, stringResource(labels[index]), Modifier.size(Dimens.iconMd), tint = Paint.purple)
+                            Icon(icon, stringResource(labels[index]), Modifier.size(Dimens.iconMd), tint = paint.purple)
                         }
                     }
                 }
@@ -193,27 +211,29 @@ private fun sectionLabel(section: Int) = when (section) { 1 -> R.string.eclosia_
 
 @Composable
 private fun EclosiaDots(modifier: Modifier) {
+    val paint = eclosiaPalette()
     val pitch = DimensionTokens.Layout.eclosiaDotPitch.dp.scaled()
     val radius = DimensionTokens.Layout.eclosiaDotRadius.dp.scaled()
     Canvas(modifier) {
         val step = pitch.toPx()
         for (x in 0..(size.width / step).toInt()) for (y in 0..(size.height / step).toInt())
-            drawCircle(Paint.dots, radius.toPx(), Offset(x * step, y * step))
+            drawCircle(paint.dots, radius.toPx(), Offset(x * step, y * step))
     }
 }
 
 @Composable
 fun EclosiaStage(tile: EclosiaTile?, modifier: Modifier = Modifier.fillMaxSize()) {
-    Box(modifier.clip(RoundedCornerShape(Dimens.radiusPanel)).background(Paint.lavender)) {
+    val paint = eclosiaPalette()
+    Box(modifier.clip(RoundedCornerShape(Dimens.radiusPanel)).background(paint.lavender)) {
         EclosiaDots(Modifier.fillMaxSize())
-        tile?.hero?.let { AsyncImage(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
-        Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(listOf(Paint.paper, androidx.compose.ui.graphics.Color.Transparent))))
-        Column(Modifier.align(Alignment.CenterStart).padding(Dimens.spacingLg).fillMaxWidth(0.55f)) {
-            Text(stringResource(R.string.eclosia_library), style = MaterialTheme.typography.labelSmall, color = Paint.purple)
+        tile?.hero?.let { AsyncImage(it, null, Modifier.fillMaxSize(), contentScale = if (tile.game) ContentScale.Crop else ContentScale.Fit, alignment = Alignment.CenterEnd) }
+        Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(listOf(paint.paper, androidx.compose.ui.graphics.Color.Transparent))))
+        Column(Modifier.align(Alignment.CenterStart).padding(Dimens.spacingLg).fillMaxWidth(com.nendo.argosy.ui.theme.generated.ComponentDefaults.Eclosia.stageTextWidthRatio)) {
+            Text(stringResource(R.string.eclosia_library), style = MaterialTheme.typography.labelSmall, color = paint.purple)
             if (tile?.logo != null) AsyncImage(tile.logo, tile.title, Modifier.fillMaxWidth().weight(1f, fill = false), contentScale = ContentScale.Fit)
-            else Text(tile?.title ?: stringResource(R.string.eclosia_brand), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = Paint.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            else Text(tile?.title ?: stringResource(R.string.eclosia_brand), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = paint.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(if (tile?.game == true) stringResource(if (tile.installed) R.string.eclosia_installed else if (tile.remote) R.string.eclosia_cloud else R.string.eclosia_not_installed)
-                else stringResource(R.string.eclosia_stage_hint), style = MaterialTheme.typography.bodySmall, color = Paint.ink)
+                else stringResource(R.string.eclosia_stage_hint), style = MaterialTheme.typography.bodySmall, color = paint.ink)
         }
     }
 }

@@ -27,6 +27,10 @@ import com.nendo.argosy.data.preferences.SystemIconPosition
 import com.nendo.argosy.data.preferences.ThemeMode
 
 object ComponentDefaults {
+    object Eclosia {
+        const val stageTextWidthRatio = 0.55f
+    }
+
     object Presentation {
         const val edgeAlpha = 0.4f
         const val edgeClearRatio = 0.5f

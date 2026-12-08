@@ -54,6 +54,14 @@ object DimensionTokens {
     }
 
     object Layout {
+        const val eclosiaTile = 112
+        const val eclosiaStage = 190
+        const val eclosiaDotPitch = 14
+        const val eclosiaDotRadius = 1
+        const val eclosiaColumns = 4
+        const val eclosiaDock = 52
+        const val eclosiaCompactHeight = 320
+        const val eclosiaFocusBorder = 3
         const val gameCardWidth = 180
         const val gameCardHeight = 240
         const val coverPanelWidth = 108
@@ -152,14 +160,6 @@ object DimensionTokens {
         const val setupLeadColumnWidth = 280
         const val setupContentMaxWidth = 560
         const val setupPreviewMaxHeight = 340
-        const val eclosiaTile = 112
-        const val eclosiaStage = 190
-        const val eclosiaDotPitch = 14
-        const val eclosiaDotRadius = 1
-        const val eclosiaColumns = 4
-        const val eclosiaDock = 52
-        const val eclosiaHeroWidth = 320
-        const val eclosiaFocusBorder = 3
     }
 
     object Elevation {
