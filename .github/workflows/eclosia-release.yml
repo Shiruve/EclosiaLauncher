@@ -1,0 +1,75 @@
+name: Eclosia release
+
+on:
+  push:
+    tags: ['a*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eclosia-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Validate prompt build number
+        run: python3 scripts/eclosia-version.py --check-tag "$GITHUB_REF_NAME"
+      - name: Restore persistent signing key
+        env:
+          KEYSTORE: ${{ secrets.ECLOSIA_KEYSTORE_B64 }}
+          STORE_PASSWORD: ${{ secrets.ECLOSIA_STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.ECLOSIA_KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ECLOSIA_KEY_ALIAS }}
+        shell: bash
+        run: |
+          test -n "$KEYSTORE" && test -n "$STORE_PASSWORD" && test -n "$KEY_PASSWORD" && test -n "$KEY_ALIAS"
+          printf '%s' "$KEYSTORE" | base64 --decode > app/eclosia-release.jks
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          def escape(value):
+              return value.replace('\\', '\\\\').replace('\n', '\\n').replace('\r', '\\r')
+          values = {
+              'storeFile': 'eclosia-release.jks',
+              'storePassword': os.environ['STORE_PASSWORD'],
+              'keyPassword': os.environ['KEY_PASSWORD'],
+              'keyAlias': os.environ['KEY_ALIAS'],
+          }
+          Path('keystore.properties').write_text(''.join(f'{k}={escape(v)}\n' for k, v in values.items()))
+          PY
+      - name: Test update rules and compile signed arm64 APK
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:testDebugUnitTest --tests '*EclosiaVersionTest' --tests '*UpdatePromptRulesTest' --tests '*UpdateApkFilesTest' --tests '*UpdateApkSelectionTest' --tests '*PrivilegedAccessRulesTest' --console=plain
+          ./gradlew :app:assembleRelease --console=plain
+      - name: Prepare release files
+        shell: bash
+        run: |
+          mkdir -p dist
+          cp app/build/outputs/apk/release/app-release.apk "dist/eclosia-${GITHUB_REF_NAME}-arm64.apk"
+          cd dist
+          sha256sum *.apk > SHA256SUMS
+      - name: Publish APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/* --title "Eclosia Launcher $GITHUB_REF_NAME" --notes-file docs/releases/current.md --latest
+      - name: Remove signing material
+        if: always()
+        run: rm -f app/eclosia-release.jks keystore.properties
+
