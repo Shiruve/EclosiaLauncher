@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="setup_home_title">App de inicio</string>
-    <string name="setup_home_purpose">Argosy debe ser tu app de inicio para manejar las dos pantallas.</string>
-    <string name="setup_home_body">Haz de Argosy tu app de inicio para que el botón de inicio lo abra y las dos pantallas funcionen juntas.</string>
-    <string name="setup_home_body_set">Argosy es tu app de inicio.</string>
-    <string name="setup_home_decline_note">Sin ser app de inicio, Argosy descarga y sincroniza tus juegos, pero no maneja la segunda pantalla. Los juegos abiertos desde otras apps solo sincronizan partidas cuando Secure Saves está desactivado.</string>
+    <string name="setup_home_purpose">Eclosia debe ser tu app de inicio para manejar las dos pantallas.</string>
+    <string name="setup_home_body">Haz de Eclosia tu app de inicio para que el botón de inicio lo abra y las dos pantallas funcionen juntas.</string>
+    <string name="setup_home_body_set">Eclosia es tu app de inicio.</string>
+    <string name="setup_home_decline_note">Sin ser app de inicio, Eclosia descarga y sincroniza tus juegos, pero no maneja la segunda pantalla. Los juegos abiertos desde otras apps solo sincronizan partidas cuando Secure Saves está desactivado.</string>
     <string name="setup_home_button_set">Usar como app de inicio</string>
     <string name="setup_home_button_decline">Usar sin inicio</string>
     <string name="setup_home_button_next">Siguiente</string>
@@ -53,7 +53,7 @@
     <string name="setup_check_button_continue">Continuar</string>
 
     <string name="setup_look_theme_title">Tema</string>
-    <string name="setup_look_theme_purpose">Elige cómo se ve Argosy.</string>
+    <string name="setup_look_theme_purpose">Elige cómo se ve Eclosia.</string>
     <string name="setup_look_home_title">Diseño de inicio</string>
     <string name="setup_look_home_purpose">Elige cómo organiza Inicio tus juegos.</string>
     <string name="setup_look_library_title">Biblioteca</string>

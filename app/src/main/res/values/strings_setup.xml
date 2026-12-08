@@ -29,7 +29,7 @@
     <!-- ===== Welcome page ===== -->
 
     <!-- Title of the first setup page. Argosy is this app's name and is not translated. -->
-    <string name="setup_welcome_title">Welcome to Argosy</string>
+    <string name="setup_welcome_title">Welcome to Eclosia</string>
     <!-- Line under the welcome title. "saves" are game save data. "Settings" names this app's own
          Settings screen. -->
     <string name="setup_welcome_body">Let\'s set up your games, saves and controls. You can change any of it later in Settings.</string>
@@ -42,7 +42,7 @@
     <string name="setup_library_choice_title">Where are your games?</string>
     <!-- Line under that title. RomM is a product name (a game library server) and is not
          translated. -->
-    <string name="setup_library_choice_purpose">Argosy works best with a RomM server. It can also play games stored on this device.</string>
+    <string name="setup_library_choice_purpose">Eclosia works best with a RomM server. It can also play games stored on this device.</string>
     <!-- Option row for signing in to a RomM server. Verb phrase. RomM is not translated. -->
     <string name="setup_library_romm_row_title">Sign in to RomM</string>
     <!-- Second line of that option. "saves" are game save data. -->
@@ -109,7 +109,7 @@
     <!-- Title of the page listing Android permissions. Imperative. -->
     <string name="setup_permissions_title">Allow access</string>
     <!-- Line under that title. "saves" are game save data. -->
-    <string name="setup_permissions_purpose">Argosy needs these to run your library and keep your saves safe.</string>
+    <string name="setup_permissions_purpose">Eclosia needs these to run your library and keep your saves safe.</string>
     <!-- Note under the Required heading when Argosy granted the permissions itself through root
          access on this device. -->
     <string name="setup_permissions_root_note">Turned on for you with root access.</string>
@@ -133,13 +133,13 @@
     <string name="setup_permissions_enables_notifications">Staying open during play</string>
     <!-- What display over other apps lets Argosy do. "save sync marker" is a small sign shown
          when a game's save is synced. -->
-    <string name="setup_permissions_enables_overlay">Argosy\'s notices, the save sync marker, the quick panel and the resume overlay over emulators</string>
+    <string name="setup_permissions_enables_overlay">Eclosia\'s notices, the save sync marker, the quick panel and the resume overlay over emulators</string>
     <!-- What unrestricted battery use lets Argosy do. -->
-    <string name="setup_permissions_enables_battery">Downloads, caching and Argosy staying alive while you play</string>
+    <string name="setup_permissions_enables_battery">Downloads, caching and Eclosia staying alive while you play</string>
     <!-- What is lost without display over other apps. "These" are the notices and panels. -->
-    <string name="setup_permissions_lost_overlay">These only appear while Argosy is on screen.</string>
+    <string name="setup_permissions_lost_overlay">These only appear while Eclosia is on screen.</string>
     <!-- What is lost without unrestricted battery use. -->
-    <string name="setup_permissions_lost_battery">Android may pause downloads and close Argosy during long sessions.</string>
+    <string name="setup_permissions_lost_battery">Android may pause downloads and close Eclosia during long sessions.</string>
 
     <!-- ===== Accessibility page ===== -->
 
@@ -147,9 +147,9 @@
          button and button combinations reach Argosy from other apps. Noun phrase. -->
     <string name="setup_accessibility_title">Button shortcuts</string>
     <!-- Line under that title. "button combos" are combinations of controller buttons. -->
-    <string name="setup_accessibility_purpose">Lets Home and button combos reach Argosy while another app is open.</string>
+    <string name="setup_accessibility_purpose">Lets Home and button combos reach Eclosia while another app is open.</string>
     <!-- What is lost while the service is off. -->
-    <string name="setup_accessibility_lost">Without it, Home and button combos only work while Argosy is on screen.</string>
+    <string name="setup_accessibility_lost">Without it, Home and button combos only work while Eclosia is on screen.</string>
     <!-- Step 1 title. "Allow restricted settings" is the name of an Android menu item; use the
          wording Android uses in your language. -->
     <string name="setup_accessibility_step_restricted_title">Allow restricted settings</string>
@@ -159,7 +159,7 @@
     <!-- Step 1 line when the service still could not be turned on. -->
     <string name="setup_accessibility_still_blocked">Android still blocks this. Check the top-corner menu in App info.</string>
     <!-- Step 2 title. "Accessibility" is the Android settings screen. Imperative. -->
-    <string name="setup_accessibility_step_service_title">Turn on Argosy in Accessibility</string>
+    <string name="setup_accessibility_step_service_title">Turn on Eclosia in Accessibility</string>
     <!-- Step 2 second line. -->
     <string name="setup_accessibility_step_service_subtitle">Opens Accessibility settings</string>
     <!-- Row shown when Argosy turned the service on itself through root access. -->
@@ -181,7 +181,7 @@
     <!-- Tap path for step 1. Use Android's names for the screen and menu item in your language. -->
     <string name="setup_accessibility_context_restricted_path">App info &gt; top-corner menu &gt; Allow restricted settings</string>
     <!-- Tap path for step 2. "On" is the switch state. -->
-    <string name="setup_accessibility_context_service_path">Accessibility &gt; Argosy &gt; On</string>
+    <string name="setup_accessibility_context_service_path">Accessibility &gt; Eclosia &gt; On</string>
     <!-- Main button while the service is off: go on without it. Verb. -->
     <string name="setup_accessibility_button_skip">Skip</string>
     <!-- Main button once the service is on. Verb. -->
@@ -213,19 +213,19 @@
     <!-- Second line of a folder choice while its free space is being read. -->
     <string name="setup_folders_checking_space">Checking space</string>
     <!-- Note that the chosen folder does not exist yet and Argosy will create it. -->
-    <string name="setup_folders_creates">Argosy creates this folder.</string>
+    <string name="setup_folders_creates">Eclosia creates this folder.</string>
     <!-- Free and total space of a storage volume. %1$s is the free space, %2$s the total. -->
     <string name="setup_folders_free_of_total">%1$s free of %2$s</string>
     <!-- Choice that keeps cover images in storage only Argosy can read. -->
     <string name="setup_folders_private_title">Private storage</string>
     <!-- Second line of the private storage choice. -->
-    <string name="setup_folders_private_subtitle">Only Argosy can open these files</string>
+    <string name="setup_folders_private_subtitle">Only Eclosia can open these files</string>
     <!-- Choice that keeps cover images in a shared folder the person picks. -->
     <string name="setup_folders_public_title">Public storage</string>
     <!-- Second line of the public storage choice before a folder is picked. -->
     <string name="setup_folders_public_subtitle">Any app can open these files</string>
     <!-- Error under a folder choice Argosy cannot write to. -->
-    <string name="setup_folders_error_unwritable">Argosy can\'t write to this folder. Choose another.</string>
+    <string name="setup_folders_error_unwritable">Eclosia can\'t write to this folder. Choose another.</string>
     <!-- Button that confirms both folder choices and goes on. Verb. -->
     <string name="setup_folders_button_next">Next</string>
 
@@ -264,7 +264,7 @@
     <string name="setup_done_title">You\'re set</string>
     <!-- Line asking the person to make Argosy their home app. "home app" is the app Android
          opens with the Home button. -->
-    <string name="setup_done_body_home">Make Argosy your home app so Home and the home button open it.</string>
+    <string name="setup_done_body_home">Make Eclosia your home app so Home and the home button open it.</string>
     <!-- Line when nothing is left to ask. -->
     <string name="setup_done_body_ready">Your library is ready to play.</string>
     <!-- Summary label for the game library. Noun. -->

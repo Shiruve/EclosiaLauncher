@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="setup_home_title">Application d\'accueil</string>
-    <string name="setup_home_purpose">Argosy doit être votre application d\'accueil pour gérer les deux écrans.</string>
-    <string name="setup_home_body">Faites d\'Argosy votre application d\'accueil pour que le bouton d\'accueil l\'ouvre et que les deux écrans fonctionnent ensemble.</string>
-    <string name="setup_home_body_set">Argosy est votre application d\'accueil.</string>
-    <string name="setup_home_decline_note">Sans être l\'application d\'accueil, Argosy télécharge et synchronise vos jeux, mais ne gère pas le second écran. Les jeux lancés depuis d\'autres applications ne synchronisent les sauvegardes que si Secure Saves est désactivé.</string>
+    <string name="setup_home_purpose">Eclosia doit être votre application d\'accueil pour gérer les deux écrans.</string>
+    <string name="setup_home_body">Faites d\'Eclosia votre application d\'accueil pour que le bouton d\'accueil l\'ouvre et que les deux écrans fonctionnent ensemble.</string>
+    <string name="setup_home_body_set">Eclosia est votre application d\'accueil.</string>
+    <string name="setup_home_decline_note">Sans être l\'application d\'accueil, Eclosia télécharge et synchronise vos jeux, mais ne gère pas le second écran. Les jeux lancés depuis d\'autres applications ne synchronisent les sauvegardes que si Secure Saves est désactivé.</string>
     <string name="setup_home_button_set">Définir comme accueil</string>
     <string name="setup_home_button_decline">Utiliser sans accueil</string>
     <string name="setup_home_button_next">Suivant</string>
@@ -53,7 +53,7 @@
     <string name="setup_check_button_continue">Continuer</string>
 
     <string name="setup_look_theme_title">Thème</string>
-    <string name="setup_look_theme_purpose">Choisissez l\'apparence d\'Argosy.</string>
+    <string name="setup_look_theme_purpose">Choisissez l\'apparence d\'Eclosia.</string>
     <string name="setup_look_home_title">Disposition de l\'accueil</string>
     <string name="setup_look_home_purpose">Choisissez comment l\'accueil organise vos jeux.</string>
     <string name="setup_look_library_title">Bibliothèque</string>

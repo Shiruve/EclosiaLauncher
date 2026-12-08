@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="setup_home_title">होम ऐप</string>
-    <string name="setup_home_purpose">दोनों स्क्रीन चलाने के लिए Argosy को आपका होम ऐप होना चाहिए।</string>
-    <string name="setup_home_body">Argosy को अपना होम ऐप बनाएं, ताकि होम बटन इसे खोले और दोनों स्क्रीन साथ काम करें।</string>
-    <string name="setup_home_body_set">Argosy आपका होम ऐप है।</string>
-    <string name="setup_home_decline_note">होम ऐप बने बिना Argosy आपके गेम डाउनलोड और सिंक करता है, पर दूसरी स्क्रीन नहीं चलाता। दूसरे ऐप से शुरू किए गए गेम सेव तभी सिंक करते हैं जब Secure Saves बंद हो।</string>
+    <string name="setup_home_purpose">दोनों स्क्रीन चलाने के लिए Eclosia को आपका होम ऐप होना चाहिए।</string>
+    <string name="setup_home_body">Eclosia को अपना होम ऐप बनाएं, ताकि होम बटन इसे खोले और दोनों स्क्रीन साथ काम करें।</string>
+    <string name="setup_home_body_set">Eclosia आपका होम ऐप है।</string>
+    <string name="setup_home_decline_note">होम ऐप बने बिना Eclosia आपके गेम डाउनलोड और सिंक करता है, पर दूसरी स्क्रीन नहीं चलाता। दूसरे ऐप से शुरू किए गए गेम सेव तभी सिंक करते हैं जब Secure Saves बंद हो।</string>
     <string name="setup_home_button_set">होम ऐप बनाएं</string>
     <string name="setup_home_button_decline">होम के बिना इस्तेमाल करें</string>
     <string name="setup_home_button_next">आगे</string>
@@ -53,7 +53,7 @@
     <string name="setup_check_button_continue">जारी रखें</string>
 
     <string name="setup_look_theme_title">थीम</string>
-    <string name="setup_look_theme_purpose">चुनें कि Argosy कैसा दिखे।</string>
+    <string name="setup_look_theme_purpose">चुनें कि Eclosia कैसा दिखे।</string>
     <string name="setup_look_home_title">होम लेआउट</string>
     <string name="setup_look_home_purpose">चुनें कि होम आपके गेम कैसे सजाए।</string>
     <string name="setup_look_library_title">लाइब्रेरी</string>

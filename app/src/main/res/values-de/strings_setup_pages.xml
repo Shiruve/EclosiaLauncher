@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="setup_home_title">Start-App</string>
-    <string name="setup_home_purpose">Argosy muss deine Start-App sein, um beide Bildschirme zu betreiben.</string>
-    <string name="setup_home_body">Mach Argosy zu deiner Start-App, damit die Home-Taste es öffnet und beide Bildschirme zusammenarbeiten.</string>
-    <string name="setup_home_body_set">Argosy ist deine Start-App.</string>
-    <string name="setup_home_decline_note">Ohne Start-App lädt und synchronisiert Argosy deine Spiele, betreibt aber den zweiten Bildschirm nicht. Spiele, die aus anderen Apps gestartet werden, synchronisieren Spielstände nur, wenn Secure Saves aus ist.</string>
+    <string name="setup_home_purpose">Eclosia muss deine Start-App sein, um beide Bildschirme zu betreiben.</string>
+    <string name="setup_home_body">Mach Eclosia zu deiner Start-App, damit die Home-Taste es öffnet und beide Bildschirme zusammenarbeiten.</string>
+    <string name="setup_home_body_set">Eclosia ist deine Start-App.</string>
+    <string name="setup_home_decline_note">Ohne Start-App lädt und synchronisiert Eclosia deine Spiele, betreibt aber den zweiten Bildschirm nicht. Spiele, die aus anderen Apps gestartet werden, synchronisieren Spielstände nur, wenn Secure Saves aus ist.</string>
     <string name="setup_home_button_set">Als Start-App festlegen</string>
     <string name="setup_home_button_decline">Ohne Start-App nutzen</string>
     <string name="setup_home_button_next">Weiter</string>
@@ -53,7 +53,7 @@
     <string name="setup_check_button_continue">Weiter</string>
 
     <string name="setup_look_theme_title">Design</string>
-    <string name="setup_look_theme_purpose">Wähle, wie Argosy aussieht.</string>
+    <string name="setup_look_theme_purpose">Wähle, wie Eclosia aussieht.</string>
     <string name="setup_look_home_title">Home-Layout</string>
     <string name="setup_look_home_purpose">Wähle, wie Home deine Spiele anordnet.</string>
     <string name="setup_look_library_title">Bibliothek</string>

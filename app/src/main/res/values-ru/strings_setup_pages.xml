@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="setup_home_title">Главный экран</string>
-    <string name="setup_home_purpose">Чтобы работали оба экрана, Argosy должен быть приложением главного экрана.</string>
-    <string name="setup_home_body">Сделайте Argosy приложением главного экрана, чтобы кнопка «Домой» открывала его, а оба экрана работали вместе.</string>
-    <string name="setup_home_body_set">Argosy уже приложение главного экрана.</string>
-    <string name="setup_home_decline_note">Без этого Argosy скачивает и синхронизирует игры, но не управляет вторым экраном. Игры, запущенные из других приложений, синхронизируют сохранения, только когда Secure Saves выключен.</string>
+    <string name="setup_home_purpose">Чтобы работали оба экрана, Eclosia должен быть приложением главного экрана.</string>
+    <string name="setup_home_body">Сделайте Eclosia приложением главного экрана, чтобы кнопка «Домой» открывала его, а оба экрана работали вместе.</string>
+    <string name="setup_home_body_set">Eclosia уже приложение главного экрана.</string>
+    <string name="setup_home_decline_note">Без этого Eclosia скачивает и синхронизирует игры, но не управляет вторым экраном. Игры, запущенные из других приложений, синхронизируют сохранения, только когда Secure Saves выключен.</string>
     <string name="setup_home_button_set">Сделать главным экраном</string>
     <string name="setup_home_button_decline">Без главного экрана</string>
     <string name="setup_home_button_next">Далее</string>
@@ -53,7 +53,7 @@
     <string name="setup_check_button_continue">Продолжить</string>
 
     <string name="setup_look_theme_title">Тема</string>
-    <string name="setup_look_theme_purpose">Выберите, как выглядит Argosy.</string>
+    <string name="setup_look_theme_purpose">Выберите, как выглядит Eclosia.</string>
     <string name="setup_look_home_title">Вид главной</string>
     <string name="setup_look_home_purpose">Выберите, как главная располагает игры.</string>
     <string name="setup_look_library_title">Библиотека</string>

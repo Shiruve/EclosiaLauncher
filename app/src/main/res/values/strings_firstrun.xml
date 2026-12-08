@@ -16,7 +16,7 @@
     <!-- ===== Welcome ===== -->
 
     <!-- Product wordmark on the welcome page. A brand name, never translated. -->
-    <string name="firstrun_welcome_wordmark" translatable="false">ARGOSY</string>
+    <string name="firstrun_welcome_wordmark" translatable="false">ECLOSIA</string>
 
     <!-- ===== Server address ===== -->
 

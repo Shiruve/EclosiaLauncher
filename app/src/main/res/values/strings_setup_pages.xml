@@ -5,13 +5,13 @@
     <!-- Title of the setup page that asks to make Argosy the home app. "Home app" is Android's
          launcher role. -->
     <string name="setup_home_title">Home app</string>
-    <string name="setup_home_purpose">Argosy needs to be your home app to run both screens.</string>
-    <string name="setup_home_body">Make Argosy your home app so the home button opens it and both screens work together.</string>
+    <string name="setup_home_purpose">Eclosia needs to be your home app to run both screens.</string>
+    <string name="setup_home_body">Make Eclosia your home app so the home button opens it and both screens work together.</string>
     <!-- Shown when Argosy already holds the home role. -->
-    <string name="setup_home_body_set">Argosy is your home app.</string>
+    <string name="setup_home_body_set">Eclosia is your home app.</string>
     <!-- Explains what declining the home role means. "Secure Saves" is the name of an Argosy
          setting; keep it as a name. -->
-    <string name="setup_home_decline_note">Without Home, Argosy downloads and syncs your games but does not run the second screen. Games started from other apps sync saves only when Secure Saves is off.</string>
+    <string name="setup_home_decline_note">Without Home, Eclosia downloads and syncs your games but does not run the second screen. Games started from other apps sync saves only when Secure Saves is off.</string>
     <!-- Main button that asks Android to make Argosy the home app. Verb phrase. -->
     <string name="setup_home_button_set">Set as home app</string>
     <!-- Button that continues setup without making Argosy the home app. -->
@@ -102,7 +102,7 @@
     <!-- ===== Customization ===== -->
 
     <string name="setup_look_theme_title">Theme</string>
-    <string name="setup_look_theme_purpose">Pick how Argosy looks.</string>
+    <string name="setup_look_theme_purpose">Pick how Eclosia looks.</string>
     <string name="setup_look_home_title">Home layout</string>
     <string name="setup_look_home_purpose">Pick how Home arranges your games.</string>
     <string name="setup_look_library_title">Library</string>
