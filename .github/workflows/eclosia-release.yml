@@ -59,9 +59,9 @@ jobs:
       - name: Test update rules
         run: |
           chmod +x gradlew
-          ./gradlew :app:testReleaseUnitTest --tests '*EclosiaVersionTest' --tests '*UpdatePromptRulesTest' --tests '*UpdateApkFilesTest' --tests '*UpdateApkSelectionTest' --tests '*PrivilegedAccessRulesTest' --tests '*NavAvailabilityTest' --console=plain
+          ./gradlew :app:testReleaseUnitTest --tests '*EclosiaVersionTest' --tests '*UpdatePromptRulesTest' --tests '*UpdateApkFilesTest' --tests '*UpdateApkSelectionTest' --tests '*PrivilegedAccessRulesTest' --tests '*NavAvailabilityTest' --console=plain -Pkotlin.compiler.execution.strategy=in-process -Dorg.gradle.jvmargs="-Xmx12g -XX:+UseParallelGC -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8"
       - name: Compile signed arm64 APK
-        run: ./gradlew :app:assembleRelease --console=plain
+        run: ./gradlew :app:assembleRelease --console=plain --max-workers=2 -Pkotlin.compiler.execution.strategy=in-process -Dorg.gradle.jvmargs="-Xmx12g -XX:+UseParallelGC -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8"
       - name: Prepare release files
         shell: bash
         run: |
