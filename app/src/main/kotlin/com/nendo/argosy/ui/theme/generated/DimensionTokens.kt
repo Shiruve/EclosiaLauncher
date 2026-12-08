@@ -60,7 +60,7 @@ object DimensionTokens {
         const val eclosiaDotRadius = 1
         const val eclosiaColumns = 4
         const val eclosiaDock = 52
-        const val eclosiaCompactHeight = 320
+        const val eclosiaCompactHeight = 560
         const val eclosiaFocusBorder = 3
         const val gameCardWidth = 180
         const val gameCardHeight = 240

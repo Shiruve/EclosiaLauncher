@@ -182,7 +182,7 @@ internal fun EclosiaBrowserContent(
                                 }
                                 Text(tile.title, color = paint.ink, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis,
                                     modifier = Modifier.padding(top = Dimens.spacingXs))
-                                if (!tile.game) Text(stringResource(R.string.eclosia_game_count, tile.count), color = paint.muted, style = MaterialTheme.typography.labelSmall)
+                                if (!tile.game && !compact) Text(stringResource(R.string.eclosia_game_count, tile.count), color = paint.muted, style = MaterialTheme.typography.labelSmall)
                             }
                         }
                     }
