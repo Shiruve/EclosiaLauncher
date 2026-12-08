@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="firstrun_romm_url_keyboard_submit">Weiter</string>
+    <string name="firstrun_romm_url_button_checking">Wird geprüft...</string>
+    <string name="firstrun_romm_certificate_button">Zertifikat hinzufügen</string>
+    <string name="firstrun_romm_certificate_button_count">Zertifikate (%1$d)</string>
+    <string name="firstrun_romm_certificate_import_failed">Diese Datei ist kein lesbares Zertifikat.</string>
+    <string name="firstrun_romm_error_untrusted_certificate">Dieses Gerät vertraut dem Zertifikat des Servers nicht. Füge das Zertifikat hinzu, um dich zu verbinden.</string>
+
+    <string name="firstrun_pairing_code_title">Kopplungscode eingeben</string>
+    <string name="firstrun_pairing_code_hint">Erstelle einen API-Token in der RomM-Weboberfläche und gib dann den 8-stelligen Code ein.</string>
+    <string name="firstrun_pairing_code_button_connect">Verbinden</string>
+    <string name="firstrun_pairing_code_keyboard_submit">Verbinden</string>
+    <string name="firstrun_pairing_code_button_connecting">Wird verbunden...</string>
+    <string name="firstrun_pairing_code_error_incomplete">Gib den vollständigen 8-stelligen Kopplungscode ein</string>
+
+    <string name="firstrun_device_pairing_button_manual_code">Kopplungscode verwenden</string>
+    <string name="firstrun_device_pairing_error_denied">Kopplung wurde vom Server abgelehnt</string>
+    <string name="firstrun_device_pairing_error_expired">Kopplungscode abgelaufen, bitte erneut starten</string>
+    <string name="firstrun_device_pairing_error_unexpected">Unerwartetes Kopplungsergebnis</string>
+
+    <string name="firstrun_romm_success_library">%1$s auf %2$s</string>
+    <plurals name="firstrun_romm_success_game_count">
+        <item quantity="one">%,d Spiel</item>
+        <item quantity="other">%,d Spiele</item>
+    </plurals>
+    <plurals name="firstrun_romm_success_platform_count">
+        <item quantity="one">%d Plattform</item>
+        <item quantity="other">%d Plattformen</item>
+    </plurals>
+    <string name="firstrun_romm_success_error_library_fetch">Bibliothek konnte nicht abgerufen werden: %1$s</string>
+
+    <string name="firstrun_save_sync_title">Spielstand-Synchronisierung</string>
+    <string name="firstrun_save_sync_option_on_title">Spielstände synchronisieren</string>
+    <string name="firstrun_save_sync_option_on_description">Sichert Spielstände und Speicherzustände und stellt sie vor dem Spielen wieder her</string>
+    <string name="firstrun_save_sync_option_off_title">Spielstände auf diesem Gerät behalten</string>
+    <string name="firstrun_save_sync_option_off_description">Es wird nichts hochgeladen. Du kannst die Synchronisierung später in den Einstellungen aktivieren.</string>
+    <string name="firstrun_save_sync_option_selected">Ausgewählt</string>
+
+    <plurals name="firstrun_platform_select_game_count">
+        <item quantity="one">%d Spiel</item>
+        <item quantity="other">%d Spiele</item>
+    </plurals>
+    <string name="firstrun_platform_select_button_select_all">Alle auswählen</string>
+    <string name="firstrun_platform_select_button_deselect_all">Alle abwählen</string>
+    <string name="firstrun_romm_client_certificate_button">Client-Zertifikat hinzufügen</string>
+    <string name="firstrun_romm_client_certificate_button_active">Client-Zertifikat: %1$s</string>
+    <string name="firstrun_romm_error_client_certificate_required">Der Server verlangt ein Client-Zertifikat. Füge es hinzu, um dich zu verbinden.</string>
+</resources>

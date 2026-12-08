@@ -1,0 +1,288 @@
+package com.nendo.argosy.ui.components
+
+import android.os.Build
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.ui.Alignment
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.BlurEffect
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.Paint
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.TileMode
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.layer.GraphicsLayer
+import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.graphics.rememberGraphicsLayer
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.TextStyle
+import com.nendo.argosy.ui.input.LocalModalPresence
+import com.nendo.argosy.ui.theme.Dimens
+import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.LocalLauncherTheme
+import com.nendo.argosy.ui.theme.LocalSurfaceMaterials
+import com.nendo.argosy.ui.theme.LocalUiScale
+import com.nendo.argosy.ui.theme.Motion
+import com.nendo.argosy.ui.theme.SurfacePaint
+import com.nendo.argosy.ui.theme.SurfaceRole
+import com.nendo.argosy.ui.theme.generated.ColorTokens
+import com.nendo.argosy.ui.theme.generated.ComponentDefaults
+import com.nendo.argosy.ui.theme.forOverlay
+import com.nendo.argosy.ui.theme.surfaceDim
+import com.nendo.argosy.ui.theme.surfacePaint
+import com.nendo.argosy.ui.theme.surfaceScrim
+
+@Stable
+class FrostedBackdrop internal constructor(
+    internal val source: GraphicsLayer,
+    internal val blurred: GraphicsLayer
+) {
+    internal var position by mutableStateOf(Offset.Zero)
+    internal var ready by mutableStateOf(false)
+    internal var sampleUpscale by mutableStateOf(Offset(1f, 1f))
+}
+
+val LocalFrostedBackdrop = staticCompositionLocalOf<FrostedBackdrop?> { null }
+
+@Composable
+fun rememberFrostedBackdrop(): FrostedBackdrop {
+    val source = rememberGraphicsLayer()
+    val blurred = rememberGraphicsLayer()
+    val radius = with(LocalDensity.current) {
+        glassSampleRadius(Motion.blurRadiusDrawer.toPx(), ComponentDefaults.SurfaceMaterial.glassSampleDownscale)
+    }
+    blurred.renderEffect = remember(radius) { BlurEffect(radius, radius, TileMode.Clamp) }
+    return remember(source, blurred) { FrostedBackdrop(source, blurred) }
+}
+
+/**
+ * Gives [content] a frosted backdrop of its own. Every navigation destination that records its
+ * backdrop needs one: two destinations drawn together during a transition must not record into
+ * one layer, or one screen draws the other's content as its background.
+ */
+@Composable
+fun OwnFrostedBackdrop(content: @Composable () -> Unit) {
+    CompositionLocalProvider(LocalFrostedBackdrop provides rememberFrostedBackdrop(), content = content)
+}
+
+/**
+ * Records this content as the backdrop that frosted surfaces under [LocalFrostedBackdrop] blur,
+ * sampled at [ComponentDefaults.SurfaceMaterial.glassSampleDownscale] times fewer pixels per side.
+ * The content must not contain a surface reading the same [backdrop]. Inert below Android 12,
+ * where frosted surfaces draw their fill alone.
+ */
+@Composable
+fun Modifier.frostedBackdropSource(backdrop: FrostedBackdrop): Modifier {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return this
+    val view = LocalView.current
+    DisposableEffect(backdrop) {
+        onDispose { backdrop.ready = false }
+    }
+    return onGloballyPositioned {
+        val location = IntArray(2)
+        view.getLocationOnScreen(location)
+        backdrop.position = it.positionInRoot() + Offset(location[0].toFloat(), location[1].toFloat())
+    }
+        .drawWithContent {
+            backdrop.source.record { this@drawWithContent.drawContent() }
+            if (size.width > 0f && size.height > 0f) {
+                val sample = glassSampleSize(
+                    size.width,
+                    size.height,
+                    ComponentDefaults.SurfaceMaterial.glassSampleDownscale
+                )
+                val shrinkX = sample.width / size.width
+                val shrinkY = sample.height / size.height
+                backdrop.blurred.record(size = sample) {
+                    scale(shrinkX, shrinkY, pivot = Offset.Zero) { drawLayer(backdrop.source) }
+                }
+                backdrop.sampleUpscale = Offset(1f / shrinkX, 1f / shrinkY)
+                backdrop.ready = true
+            }
+            drawLayer(backdrop.source)
+        }
+}
+
+@Composable
+fun frostedSurfaceColor(): Color = if (LocalLauncherTheme.current.isDarkTheme) {
+    ColorTokens.Domain.FrostedSurface.dark
+} else {
+    ColorTokens.Domain.FrostedSurface.light
+}
+
+val minimumTouchTarget: Dp
+    @Composable get() = ComponentDefaults.FrostedSurface.minimumTouchTargetDp.dp * LocalUiScale.current.scale
+
+val frostedVisualChromeHeight: Dp
+    @Composable get() = ComponentDefaults.FrostedSurface.chromeHeightDp.dp * LocalUiScale.current.scale
+
+@Composable
+internal fun chromeTextStyle(style: TextStyle, baseline: TextStyle, fontSize: TextUnit): TextStyle {
+    val scale = fontSize.value / baseline.fontSize.value * LocalUiScale.current.scale
+    return style.copy(fontSize = style.fontSize * scale, lineHeight = style.lineHeight * scale)
+}
+
+@Composable
+fun materialBase(role: SurfaceRole): Color = when (role) {
+    SurfaceRole.CANVAS, SurfaceRole.HEADER -> MaterialTheme.colorScheme.background
+    SurfaceRole.PANEL, SurfaceRole.ROW -> MaterialTheme.colorScheme.surface
+    SurfaceRole.FOCUS -> LocalArgosyTheme.current.focusAccent
+    SurfaceRole.CHROME -> frostedSurfaceColor()
+}
+
+@Composable
+fun materialPaint(role: SurfaceRole, base: Color = materialBase(role)): SurfacePaint =
+    surfacePaint(
+        role = role,
+        materials = LocalSurfaceMaterials.current,
+        base = base,
+        under = MaterialTheme.colorScheme.surface
+    )
+
+@Composable
+fun materialColor(role: SurfaceRole, base: Color = materialBase(role)): Color = materialPaint(role, base).fill
+
+@Composable
+fun materialScrim(nested: Boolean = false): Color =
+    surfaceScrim(LocalSurfaceMaterials.current, LocalLauncherTheme.current.isDarkTheme, nested)
+
+@Composable
+fun materialDim(solidScrim: Color): Color = surfaceDim(LocalSurfaceMaterials.current, solidScrim)
+
+/**
+ * Paints this element as a [role] surface of [shape] in the current material. [base] is the
+ * element's solid look; [mask] cuts the painted area to the painter's opaque pixels. A sampled
+ * backdrop is drawn under the [LocalBackdropShade] of every [Scrim] enclosing this element.
+ */
+@Composable
+fun Modifier.surfaceMaterial(
+    role: SurfaceRole,
+    shape: Shape = RectangleShape,
+    base: Color = materialBase(role),
+    mask: Painter? = null
+): Modifier = paintSurface(materialPaint(role, base), shape, mask, LocalBackdropShade.current)
+
+/**
+ * The combined dimming every enclosing [Scrim] lays over the screen backdrop. A glass surface
+ * draws it over its blurred sample so it matches the dimmed scene around it.
+ */
+val LocalBackdropShade = compositionLocalOf { Color.Transparent }
+
+/**
+ * The only way to dim the screen beneath an overlay: paints [color] over everything behind it
+ * and adds it to [LocalBackdropShade] for the overlay's content.
+ */
+@Composable
+fun Scrim(
+    color: Color,
+    modifier: Modifier = Modifier,
+    contentAlignment: Alignment = Alignment.TopStart,
+    content: @Composable BoxScope.() -> Unit
+) {
+    val shade = color.compositeOver(LocalBackdropShade.current)
+    val presence = LocalModalPresence.current
+    val opensOverModal = remember(presence) { presence?.isModalShown() == true }
+    val materials = LocalSurfaceMaterials.current.forOverlay(opensOverModal)
+    Box(modifier = modifier.background(color), contentAlignment = contentAlignment) {
+        CompositionLocalProvider(
+            LocalBackdropShade provides shade,
+            LocalSurfaceMaterials provides materials
+        ) { content() }
+    }
+}
+
+@Composable
+fun Modifier.frostedSurface(
+    shape: Shape = CircleShape,
+    color: Color = frostedSurfaceColor(),
+    mask: Painter? = null
+): Modifier = surfaceMaterial(SurfaceRole.CHROME, shape, color, mask)
+
+@Composable
+private fun Modifier.paintSurface(paint: SurfacePaint, shape: Shape, mask: Painter?, shade: Color): Modifier {
+    if (!paint.samplesBackdrop && mask == null) return background(paint.fill, shape)
+    return frostedFill(shape, paint, mask, shade)
+}
+
+@Composable
+private fun Modifier.frostedFill(
+    shape: Shape,
+    paint: SurfacePaint,
+    mask: Painter?,
+    shade: Color
+): Modifier {
+    val backdrop = if (paint.samplesBackdrop) LocalFrostedBackdrop.current else null
+    val view = LocalView.current
+    var position by remember { mutableStateOf(Offset.Zero) }
+    val maskPaint = remember { Paint().apply { blendMode = BlendMode.DstIn } }
+    return onGloballyPositioned {
+        val location = IntArray(2)
+        view.getLocationOnScreen(location)
+        position = it.positionInRoot() + Offset(location[0].toFloat(), location[1].toFloat())
+    }
+        .clip(shape)
+        .then(if (mask != null) Modifier.graphicsLayer {
+            compositingStrategy = CompositingStrategy.Offscreen
+        } else Modifier)
+        .drawWithContent {
+            val sampled = backdrop != null && backdrop.ready && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+            if (sampled && backdrop != null) {
+                val offset = backdrop.position - position
+                val upscale = backdrop.sampleUpscale
+                translate(offset.x, offset.y) {
+                    scale(upscale.x, upscale.y, pivot = Offset.Zero) { drawLayer(backdrop.blurred) }
+                }
+                if (shade.alpha > 0f) drawRect(shade)
+            }
+            drawRect(if (sampled) paint.fill else paint.unsampledFill)
+            if (mask != null) {
+                drawIntoCanvas { canvas ->
+                    canvas.saveLayer(Rect(Offset.Zero, size), maskPaint)
+                    with(mask) { draw(size, colorFilter = ColorFilter.tint(Color.White)) }
+                    canvas.restore()
+                }
+            }
+            drawContent()
+        }
+}
+
+internal fun contrastingFrostedContent(color: Color): Color {
+    val fill = color.copy(alpha = ComponentDefaults.FrostedSurface.fillAlpha)
+    val darkContrast = (fill.compositeOver(Color.Black).luminance() + 0.05f) / 0.05f
+    val lightContrast = 1.05f / (fill.compositeOver(Color.White).luminance() + 0.05f)
+    return if (darkContrast >= lightContrast) Color.Black else Color.White
+}

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="firstrun_romm_url_keyboard_submit">Продолжить</string>
+    <string name="firstrun_romm_url_button_checking">Проверка...</string>
+    <string name="firstrun_romm_certificate_button">Добавить сертификат</string>
+    <string name="firstrun_romm_certificate_button_count">Сертификаты (%1$d)</string>
+    <string name="firstrun_romm_certificate_import_failed">Этот файл не является читаемым сертификатом.</string>
+    <string name="firstrun_romm_error_untrusted_certificate">Это устройство не доверяет сертификату сервера. Добавьте сертификат, чтобы подключиться.</string>
+
+    <string name="firstrun_pairing_code_title">Введите код сопряжения</string>
+    <string name="firstrun_pairing_code_hint">Создайте API-токен в веб-интерфейсе RomM, затем введите 8-значный код.</string>
+    <string name="firstrun_pairing_code_button_connect">Подключиться</string>
+    <string name="firstrun_pairing_code_keyboard_submit">Подключиться</string>
+    <string name="firstrun_pairing_code_button_connecting">Подключение...</string>
+    <string name="firstrun_pairing_code_error_incomplete">Введите полный 8-значный код сопряжения</string>
+
+    <string name="firstrun_device_pairing_button_manual_code">Использовать код сопряжения</string>
+    <string name="firstrun_device_pairing_error_denied">Сопряжение было отклонено на сервере</string>
+    <string name="firstrun_device_pairing_error_expired">Код сопряжения истёк, начните заново</string>
+    <string name="firstrun_device_pairing_error_unexpected">Непредвиденный результат сопряжения</string>
+
+    <string name="firstrun_romm_success_library">%1$s на %2$s</string>
+    <plurals name="firstrun_romm_success_game_count">
+        <item quantity="one">%,d игра</item>
+        <item quantity="few">%,d игры</item>
+        <item quantity="many">%,d игр</item>
+        <item quantity="other">%,d игры</item>
+    </plurals>
+    <plurals name="firstrun_romm_success_platform_count">
+        <item quantity="one">%d платформа</item>
+        <item quantity="few">%d платформы</item>
+        <item quantity="many">%d платформ</item>
+        <item quantity="other">%d платформы</item>
+    </plurals>
+    <string name="firstrun_romm_success_error_library_fetch">Не удалось загрузить библиотеку: %1$s</string>
+
+    <string name="firstrun_save_sync_title">Синхронизация сохранений</string>
+    <string name="firstrun_save_sync_option_on_title">Синхронизировать сохранения</string>
+    <string name="firstrun_save_sync_option_on_description">Создаёт резервные копии сохранений и состояний и восстанавливает их перед игрой</string>
+    <string name="firstrun_save_sync_option_off_title">Хранить сохранения на этом устройстве</string>
+    <string name="firstrun_save_sync_option_off_description">Ничего не загружается. Синхронизацию можно включить позже в настройках.</string>
+    <string name="firstrun_save_sync_option_selected">Выбрано</string>
+
+    <plurals name="firstrun_platform_select_game_count">
+        <item quantity="one">%d игра</item>
+        <item quantity="few">%d игры</item>
+        <item quantity="many">%d игр</item>
+        <item quantity="other">%d игры</item>
+    </plurals>
+    <string name="firstrun_platform_select_button_select_all">Выбрать все</string>
+    <string name="firstrun_platform_select_button_deselect_all">Снять выбор со всех</string>
+    <string name="firstrun_romm_client_certificate_button">Добавить клиентский сертификат</string>
+    <string name="firstrun_romm_client_certificate_button_active">Клиентский сертификат: %1$s</string>
+    <string name="firstrun_romm_error_client_certificate_required">Сервер требует клиентский сертификат. Добавьте его, чтобы подключиться.</string>
+</resources>

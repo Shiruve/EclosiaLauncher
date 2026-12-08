@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="firstrun_romm_url_keyboard_submit">Continuar</string>
+    <string name="firstrun_romm_url_button_checking">Comprobando...</string>
+    <string name="firstrun_romm_certificate_button">Añadir certificado</string>
+    <string name="firstrun_romm_certificate_button_count">Certificados (%1$d)</string>
+    <string name="firstrun_romm_certificate_import_failed">Ese archivo no es un certificado legible.</string>
+    <string name="firstrun_romm_error_untrusted_certificate">Este dispositivo no confía en el certificado del servidor. Añade el certificado para conectarte.</string>
+
+    <string name="firstrun_pairing_code_title">Escribe el código de emparejamiento</string>
+    <string name="firstrun_pairing_code_hint">Crea un token de API en la interfaz web de RomM y luego escribe el código de 8 caracteres.</string>
+    <string name="firstrun_pairing_code_button_connect">Conectar</string>
+    <string name="firstrun_pairing_code_keyboard_submit">Conectar</string>
+    <string name="firstrun_pairing_code_button_connecting">Conectando...</string>
+    <string name="firstrun_pairing_code_error_incomplete">Escribe el código de emparejamiento completo de 8 caracteres</string>
+
+    <string name="firstrun_device_pairing_button_manual_code">Usar un código de emparejamiento</string>
+    <string name="firstrun_device_pairing_error_denied">El emparejamiento fue rechazado en el servidor</string>
+    <string name="firstrun_device_pairing_error_expired">El código de emparejamiento venció, empieza de nuevo</string>
+    <string name="firstrun_device_pairing_error_unexpected">Resultado de emparejamiento inesperado</string>
+
+    <string name="firstrun_romm_success_library">%1$s en %2$s</string>
+    <plurals name="firstrun_romm_success_game_count">
+        <item quantity="one">%,d juego</item>
+        <item quantity="many">%,d juegos</item>
+        <item quantity="other">%,d juegos</item>
+    </plurals>
+    <plurals name="firstrun_romm_success_platform_count">
+        <item quantity="one">%d plataforma</item>
+        <item quantity="many">%d plataformas</item>
+        <item quantity="other">%d plataformas</item>
+    </plurals>
+    <string name="firstrun_romm_success_error_library_fetch">Error al obtener la biblioteca: %1$s</string>
+
+    <string name="firstrun_save_sync_title">Sincronización de partidas</string>
+    <string name="firstrun_save_sync_option_on_title">Sincronizar partidas</string>
+    <string name="firstrun_save_sync_option_on_description">Hace copia de las partidas y los estados guardados, y los restaura antes de jugar</string>
+    <string name="firstrun_save_sync_option_off_title">Mantener las partidas en este dispositivo</string>
+    <string name="firstrun_save_sync_option_off_description">No se sube nada. Puedes activar la sincronización más tarde desde Ajustes.</string>
+    <string name="firstrun_save_sync_option_selected">Seleccionado</string>
+
+    <plurals name="firstrun_platform_select_game_count">
+        <item quantity="one">%d juego</item>
+        <item quantity="many">%d juegos</item>
+        <item quantity="other">%d juegos</item>
+    </plurals>
+    <string name="firstrun_platform_select_button_select_all">Seleccionar todo</string>
+    <string name="firstrun_platform_select_button_deselect_all">Deseleccionar todo</string>
+    <string name="firstrun_romm_client_certificate_button">Añadir certificado de cliente</string>
+    <string name="firstrun_romm_client_certificate_button_active">Certificado de cliente: %1$s</string>
+    <string name="firstrun_romm_error_client_certificate_required">El servidor exige un certificado de cliente. Añádelo para conectarte.</string>
+</resources>

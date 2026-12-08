@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="firstrun_romm_url_keyboard_submit">Continuer</string>
+    <string name="firstrun_romm_url_button_checking">Vérification...</string>
+    <string name="firstrun_romm_certificate_button">Ajouter un certificat</string>
+    <string name="firstrun_romm_certificate_button_count">Certificats (%1$d)</string>
+    <string name="firstrun_romm_certificate_import_failed">Ce fichier n\'est pas un certificat lisible.</string>
+    <string name="firstrun_romm_error_untrusted_certificate">Cet appareil ne fait pas confiance au certificat du serveur. Ajoutez le certificat pour vous connecter.</string>
+
+    <string name="firstrun_pairing_code_title">Entrer le code de jumelage</string>
+    <string name="firstrun_pairing_code_hint">Créez un jeton API dans l\'interface web de RomM, puis entrez le code à 8 caractères.</string>
+    <string name="firstrun_pairing_code_button_connect">Connecter</string>
+    <string name="firstrun_pairing_code_keyboard_submit">Connecter</string>
+    <string name="firstrun_pairing_code_button_connecting">Connexion...</string>
+    <string name="firstrun_pairing_code_error_incomplete">Entrez le code de jumelage complet à 8 caractères</string>
+
+    <string name="firstrun_device_pairing_button_manual_code">Utiliser un code de jumelage</string>
+    <string name="firstrun_device_pairing_error_denied">Le jumelage a été refusé sur le serveur</string>
+    <string name="firstrun_device_pairing_error_expired">Le code de jumelage a expiré, recommencez</string>
+    <string name="firstrun_device_pairing_error_unexpected">Résultat de jumelage inattendu</string>
+
+    <string name="firstrun_romm_success_library">%1$s sur %2$s</string>
+    <plurals name="firstrun_romm_success_game_count">
+        <item quantity="one">%,d jeu</item>
+        <item quantity="many">%,d jeux</item>
+        <item quantity="other">%,d jeux</item>
+    </plurals>
+    <plurals name="firstrun_romm_success_platform_count">
+        <item quantity="one">%d plateforme</item>
+        <item quantity="many">%d plateformes</item>
+        <item quantity="other">%d plateformes</item>
+    </plurals>
+    <string name="firstrun_romm_success_error_library_fetch">Échec de la récupération de la bibliothèque : %1$s</string>
+
+    <string name="firstrun_save_sync_title">Synchronisation des sauvegardes</string>
+    <string name="firstrun_save_sync_option_on_title">Synchroniser les sauvegardes</string>
+    <string name="firstrun_save_sync_option_on_description">Sauvegarde les parties et les états, et les restaure avant de jouer</string>
+    <string name="firstrun_save_sync_option_off_title">Garder les sauvegardes sur cet appareil</string>
+    <string name="firstrun_save_sync_option_off_description">Rien n\'est envoyé. Vous pourrez activer la synchronisation plus tard dans les paramètres.</string>
+    <string name="firstrun_save_sync_option_selected">Sélectionné</string>
+
+    <plurals name="firstrun_platform_select_game_count">
+        <item quantity="one">%d jeu</item>
+        <item quantity="many">%d jeux</item>
+        <item quantity="other">%d jeux</item>
+    </plurals>
+    <string name="firstrun_platform_select_button_select_all">Tout sélectionner</string>
+    <string name="firstrun_platform_select_button_deselect_all">Tout désélectionner</string>
+    <string name="firstrun_romm_client_certificate_button">Ajouter un certificat client</string>
+    <string name="firstrun_romm_client_certificate_button_active">Certificat client : %1$s</string>
+    <string name="firstrun_romm_error_client_certificate_required">Le serveur exige un certificat client. Ajoutez-le pour vous connecter.</string>
+</resources>

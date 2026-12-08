@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ===== Server address ===== -->
+
+    <string name="firstrun_romm_url_keyboard_submit">जारी रखें</string>
+    <string name="firstrun_romm_url_button_checking">जांच हो रही है...</string>
+    <string name="firstrun_romm_certificate_button">प्रमाणपत्र जोड़ें</string>
+    <string name="firstrun_romm_certificate_button_count">प्रमाणपत्र (%1$d)</string>
+    <string name="firstrun_romm_certificate_import_failed">यह फ़ाइल पढ़ने योग्य प्रमाणपत्र नहीं है।</string>
+    <string name="firstrun_romm_error_untrusted_certificate">यह डिवाइस सर्वर के प्रमाणपत्र पर भरोसा नहीं करता। कनेक्ट करने के लिए प्रमाणपत्र जोड़ें।</string>
+
+    <!-- ===== Signing in with a pairing code typed by hand ===== -->
+
+    <string name="firstrun_pairing_code_title">पेयरिंग कोड दर्ज करें</string>
+    <string name="firstrun_pairing_code_hint">RomM वेब UI में एक API टोकन बनाएं, फिर 8-अक्षर वाला कोड दर्ज करें।</string>
+    <string name="firstrun_pairing_code_button_connect">कनेक्ट करें</string>
+    <string name="firstrun_pairing_code_keyboard_submit">कनेक्ट करें</string>
+    <string name="firstrun_pairing_code_button_connecting">कनेक्ट हो रहा है...</string>
+    <string name="firstrun_pairing_code_error_incomplete">पूरा 8-अक्षर वाला पेयरिंग कोड दर्ज करें</string>
+
+    <!-- ===== Signing in by approving this device elsewhere ===== -->
+
+    <string name="firstrun_device_pairing_button_manual_code">पेयरिंग कोड इस्तेमाल करें</string>
+    <string name="firstrun_device_pairing_error_denied">सर्वर पर पेयरिंग अस्वीकार कर दी गई</string>
+    <string name="firstrun_device_pairing_error_expired">पेयरिंग कोड समय समाप्त हो गया, फिर से शुरू करें</string>
+    <string name="firstrun_device_pairing_error_unexpected">अप्रत्याशित पेयरिंग परिणाम</string>
+
+    <!-- ===== Signed in ===== -->
+
+    <string name="firstrun_romm_success_library">%2$s में %1$s</string>
+    <plurals name="firstrun_romm_success_game_count">
+        <item quantity="one">%,d गेम</item>
+        <item quantity="other">%,d गेम</item>
+    </plurals>
+    <plurals name="firstrun_romm_success_platform_count">
+        <item quantity="one">%d प्लेटफ़ॉर्म</item>
+        <item quantity="other">%d प्लेटफ़ॉर्म</item>
+    </plurals>
+    <string name="firstrun_romm_success_error_library_fetch">लाइब्रेरी प्राप्त करने में विफल: %1$s</string>
+
+    <!-- ===== Save sync ===== -->
+
+    <string name="firstrun_save_sync_title">सेव सिंक</string>
+    <string name="firstrun_save_sync_option_on_title">सेव सिंक करें</string>
+    <string name="firstrun_save_sync_option_on_description">सेव और स्टेट का बैकअप लेता है, और खेलने से पहले उन्हें वापस लाता है</string>
+    <string name="firstrun_save_sync_option_off_title">सेव इसी डिवाइस पर रखें</string>
+    <string name="firstrun_save_sync_option_off_description">कुछ भी अपलोड नहीं होता। आप बाद में सेटिंग्स में सिंक चालू कर सकते हैं।</string>
+    <string name="firstrun_save_sync_option_selected">चुना गया</string>
+
+    <!-- ===== Choosing which platforms to sync ===== -->
+
+    <plurals name="firstrun_platform_select_game_count">
+        <item quantity="one">%d गेम</item>
+        <item quantity="other">%d गेम</item>
+    </plurals>
+    <string name="firstrun_platform_select_button_select_all">सभी चुनें</string>
+    <string name="firstrun_platform_select_button_deselect_all">सभी अनचुनें</string>
+    <string name="firstrun_romm_client_certificate_button">क्लाइंट प्रमाणपत्र जोड़ें</string>
+    <string name="firstrun_romm_client_certificate_button_active">क्लाइंट प्रमाणपत्र: %1$s</string>
+    <string name="firstrun_romm_error_client_certificate_required">सर्वर को क्लाइंट प्रमाणपत्र चाहिए। कनेक्ट करने के लिए इसे जोड़ें।</string>
+</resources>

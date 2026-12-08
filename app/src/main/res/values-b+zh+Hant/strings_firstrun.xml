@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="firstrun_romm_url_keyboard_submit">繼續</string>
+    <string name="firstrun_romm_url_button_checking">檢查中...</string>
+    <string name="firstrun_romm_certificate_button">新增憑證</string>
+    <string name="firstrun_romm_certificate_button_count">憑證 (%1$d)</string>
+    <string name="firstrun_romm_certificate_import_failed">該檔案不是可讀取的憑證。</string>
+    <string name="firstrun_romm_error_untrusted_certificate">此裝置不信任伺服器的憑證。新增憑證後即可連線。</string>
+
+    <string name="firstrun_pairing_code_title">輸入配對代碼</string>
+    <string name="firstrun_pairing_code_hint">請在RomM網頁介面建立API權杖，然後輸入8碼代碼。</string>
+    <string name="firstrun_pairing_code_button_connect">連線</string>
+    <string name="firstrun_pairing_code_keyboard_submit">連線</string>
+    <string name="firstrun_pairing_code_button_connecting">連線中...</string>
+    <string name="firstrun_pairing_code_error_incomplete">請輸入完整的8碼配對代碼</string>
+
+    <string name="firstrun_device_pairing_button_manual_code">使用配對代碼</string>
+    <string name="firstrun_device_pairing_error_denied">伺服器拒絕了此次配對</string>
+    <string name="firstrun_device_pairing_error_expired">配對代碼已逾期，請重新開始</string>
+    <string name="firstrun_device_pairing_error_unexpected">未預期的配對結果</string>
+
+    <string name="firstrun_romm_success_library">%1$s，橫跨%2$s</string>
+    <plurals name="firstrun_romm_success_game_count">
+        <item quantity="other">%,d款遊戲</item>
+    </plurals>
+    <plurals name="firstrun_romm_success_platform_count">
+        <item quantity="other">%d個平台</item>
+    </plurals>
+    <string name="firstrun_romm_success_error_library_fetch">無法取得遊戲庫：%1$s</string>
+
+    <string name="firstrun_save_sync_title">存檔同步</string>
+    <string name="firstrun_save_sync_option_on_title">同步存檔</string>
+    <string name="firstrun_save_sync_option_on_description">備份存檔和即時存檔，並在遊玩前還原</string>
+    <string name="firstrun_save_sync_option_off_title">將存檔保留在此裝置上</string>
+    <string name="firstrun_save_sync_option_off_description">不會上傳任何內容。你可以稍後在設定中開啟同步。</string>
+    <string name="firstrun_save_sync_option_selected">已選取</string>
+
+    <plurals name="firstrun_platform_select_game_count">
+        <item quantity="other">%d款遊戲</item>
+    </plurals>
+    <string name="firstrun_platform_select_button_select_all">全選</string>
+    <string name="firstrun_platform_select_button_deselect_all">取消全選</string>
+    <string name="firstrun_romm_client_certificate_button">新增用戶端憑證</string>
+    <string name="firstrun_romm_client_certificate_button_active">用戶端憑證：%1$s</string>
+    <string name="firstrun_romm_error_client_certificate_required">伺服器需要用戶端憑證。請新增後再連線。</string>
+</resources>
