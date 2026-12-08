@@ -1,6 +1,7 @@
 package com.nendo.argosy.data.quaypass
 
 import android.content.Context
+import com.nendo.argosy.BuildConfig
 import androidx.hilt.work.HiltWorker
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
@@ -23,6 +24,7 @@ class QuayPassCredentialRefreshWorker @AssistedInject constructor(
 ) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
+        if (!BuildConfig.QUAYPASS_ENABLED) return Result.success()
         if (accountSwitchMarkerStore.isSwitching()) {
             Logger.info(TAG, "Account switch in progress, deferring QuayPass credential refresh")
             return Result.retry()
@@ -41,6 +43,10 @@ class QuayPassCredentialRefreshWorker @AssistedInject constructor(
         private const val WORK_NAME = "quaypass_credential_refresh"
 
         fun schedule(context: Context) {
+            if (!BuildConfig.QUAYPASS_ENABLED) {
+                WorkManager.getInstance(context).cancelUniqueWork(WORK_NAME)
+                return
+            }
             val constraints = Constraints.Builder()
                 .setRequiredNetworkType(NetworkType.CONNECTED)
                 .build()

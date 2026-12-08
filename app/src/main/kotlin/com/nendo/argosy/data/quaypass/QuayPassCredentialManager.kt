@@ -73,6 +73,7 @@ class QuayPassCredentialManager @Inject constructor(
      * reflects the last fetch outcome, not a live check.
      */
     suspend fun localGate(): CredentialGate {
+        if (!BuildConfig.QUAYPASS_ENABLED) return CredentialGate.ABSENT
         val state = dataStore.data.first()
         if (state[Keys.CLIENT_INSTALL_ID] == null) return CredentialGate.ABSENT
         val cred = state[Keys.CREDENTIAL]
@@ -90,6 +91,7 @@ class QuayPassCredentialManager @Inject constructor(
      * held, comfortably-unexpired credential triggers no network call.
      */
     suspend fun ensureFreshCredential() = mutex.withLock {
+        if (!BuildConfig.QUAYPASS_ENABLED) return@withLock
         val state = dataStore.data.first()
         val installId = state[Keys.CLIENT_INSTALL_ID] ?: return@withLock
         val cred = state[Keys.CREDENTIAL]
@@ -125,12 +127,13 @@ class QuayPassCredentialManager @Inject constructor(
     }
 
     suspend fun isRegistered(): Boolean {
+        if (!BuildConfig.QUAYPASS_ENABLED) return false
         val state = dataStore.data.first()
         return state[Keys.CLIENT_INSTALL_ID] != null
     }
 
     val isRegisteredFlow: Flow<Boolean> = dataStore.data
-        .map { it[Keys.CLIENT_INSTALL_ID] != null }
+        .map { BuildConfig.QUAYPASS_ENABLED && it[Keys.CLIENT_INSTALL_ID] != null }
         .distinctUntilChanged()
 
     /**
@@ -140,6 +143,7 @@ class QuayPassCredentialManager @Inject constructor(
      * credential actually lapses.
      */
     suspend fun getValidCredential(): StoredCredential? = mutex.withLock {
+        if (!BuildConfig.QUAYPASS_ENABLED) return null
         val state = dataStore.data.first()
         val installId = state[Keys.CLIENT_INSTALL_ID] ?: return null
         val cred = state[Keys.CREDENTIAL]
@@ -162,6 +166,7 @@ class QuayPassCredentialManager @Inject constructor(
     }
 
     suspend fun refreshIfNeeded() {
+        if (!BuildConfig.QUAYPASS_ENABLED) return
         val state = dataStore.data.first()
         val installId = state[Keys.CLIENT_INSTALL_ID] ?: return
         val expires = state[Keys.CREDENTIAL_EXPIRES_AT] ?: 0L
@@ -180,6 +185,7 @@ class QuayPassCredentialManager @Inject constructor(
      * `unknown_install` from the server forced a re-registration.
      */
     fun onSocialLinkChanged(isLinked: Boolean, sessionToken: String?, socialUserId: String?) {
+        if (!BuildConfig.QUAYPASS_ENABLED) return
         scope.launch {
             mutex.withLock {
                 if (!isLinked) {

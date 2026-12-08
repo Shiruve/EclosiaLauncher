@@ -29,6 +29,7 @@ val eclosiaVersion = Properties().apply {
 val eclosiaBuild = eclosiaVersion.getProperty("build").toInt()
 require(eclosiaBuild in 1..999_999)
 val eclosiaName = "a${eclosiaVersion.getProperty("base")}-${eclosiaBuild.toString().padStart(2, '0')}"
+val quayPassEnabled = providers.gradleProperty("quayPassEnabled").map { it.toBooleanStrict() }.orElse(false).get()
 
 fun envString(key: String, default: String = ""): String =
     envProperties.getProperty(key, System.getenv(key) ?: default)
@@ -43,6 +44,7 @@ android {
         targetSdk = 35
         versionCode = eclosiaBuild
         versionName = eclosiaName
+        buildConfigField("Boolean", "QUAYPASS_ENABLED", quayPassEnabled.toString())
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -351,7 +353,7 @@ dependencies {
 
 val verifyQuayPassReleaseConfig = tasks.register("verifyQuayPassReleaseConfig") {
     doLast {
-        if (envString("QUAYPASS_SERVER_PUBKEYS").isBlank()) {
+        if (quayPassEnabled && envString("QUAYPASS_SERVER_PUBKEYS").isBlank()) {
             throw GradleException(
                 "QUAYPASS_SERVER_PUBKEYS is empty. A release build cannot verify QuayPass " +
                     "credentials and would ship the feature permanently dark. Set it in .env " +

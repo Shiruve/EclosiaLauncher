@@ -1,5 +1,6 @@
 package com.nendo.argosy.ui.navigation
 
+import com.nendo.argosy.BuildConfig
 import com.nendo.argosy.data.music.library.MusicLibrary
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.remote.romm.RomMRepository
@@ -26,9 +27,11 @@ data class NavAvailability(
     val socialConnected: Boolean = false,
     val mediaSignedIn: Boolean = false,
     val hasMusicSources: Boolean = false,
-    val serverState: ServerState = ServerState.NOT_CONFIGURED
+    val serverState: ServerState = ServerState.NOT_CONFIGURED,
+    val quayPassSupported: Boolean = BuildConfig.QUAYPASS_ENABLED
 ) {
     fun allows(route: String): Boolean = when (NavRing.token(route)) {
+        NavRing.token(Screen.QuayPass.route) -> quayPassSupported
         NavRing.token(Screen.Social.route) -> socialConnected
         NavRing.token(Screen.MediaLibrary.route) -> mediaSignedIn
         NavRing.token(Screen.Music.route) -> hasMusicSources

@@ -270,7 +270,7 @@ class QuickPanelOverlay @Inject constructor(
         private val theme = viewModels[ThemeViewModel::class.java]
         private val friendsHandler = QuickFriendsInputHandler(
             controller = friends,
-            showQuayPass = { settings.state.value.isSocialLinked },
+            showQuayPass = { com.nendo.argosy.BuildConfig.QUAYPASS_ENABLED && settings.state.value.isSocialLinked },
             quayPassEnabled = { settings.state.value.quayPassEnabled },
             wrapMode = { prefs.value.menuWrapMode },
             onToggleQuayPass = { settings.toggleQuayPass() },
@@ -404,7 +404,7 @@ class QuickPanelOverlay @Inject constructor(
                                 friendsPage = {
                                     QuickSettingsFriendsPage(
                                         state = friendsState,
-                                        showQuayPass = state.isSocialLinked,
+                                        showQuayPass = com.nendo.argosy.BuildConfig.QUAYPASS_ENABLED && state.isSocialLinked,
                                         quayPassEnabled = state.quayPassEnabled,
                                         onRowClick = { friendsHandler.tapRow(it) },
                                         onRowLongClick = { friendsHandler.longPressRow(it) },

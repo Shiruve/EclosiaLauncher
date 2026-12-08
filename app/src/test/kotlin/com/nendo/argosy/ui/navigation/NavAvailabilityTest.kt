@@ -11,6 +11,15 @@ class NavAvailabilityTest {
     private val syncRoutes = listOf(Screen.SyncMonitor.route, Screen.SaveSync.route)
 
     @Test
+    fun `disabled QuayPass stays out of navigation while RomM save pages remain available`() {
+        val availability = NavAvailability(serverState = ServerState.ONLINE, quayPassSupported = false)
+        assertFalse(availability.allows(Screen.QuayPass.route))
+        assertTrue(NavRing.token(Screen.QuayPass.route) in NavRing.hiddenTokens(availability))
+        syncRoutes.forEach { assertTrue(availability.allows(it)) }
+        assertTrue(NavAvailability(quayPassSupported = true).allows(Screen.QuayPass.route))
+    }
+
+    @Test
     fun `sync pages are hidden without a configured server`() {
         val availability = NavAvailability(serverState = ServerState.NOT_CONFIGURED)
 
@@ -63,7 +72,8 @@ class NavAvailabilityTest {
             socialConnected = true,
             mediaSignedIn = true,
             hasMusicSources = true,
-            serverState = ServerState.NOT_CONFIGURED
+            serverState = ServerState.NOT_CONFIGURED,
+            quayPassSupported = true
         )
 
         assertEquals(syncRoutes.map { NavRing.token(it) }.toSet(), NavRing.hiddenTokens(availability))

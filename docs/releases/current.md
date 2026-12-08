@@ -8,6 +8,7 @@ Première base Eclosia Launcher, dérivée d’Argosy sous licence GPL-3.0.
 - Fonctions Argosy conservées : bibliothèque par plateformes, RomM, téléchargements,
   fiches de jeux, achievements, sauvegardes et infrastructure double écran.
 - Intégrations Peanuts Native et DroidDeck héritées de la base.
+- QuayPass désactivé dans cette distribution indépendante d’Argosy.
 
 Cette alpha pose la base technique. L’interface inspirée de Cocoon, la validation
 sur la console, la compatibilité JoiPlay et les règles de suppression propres à

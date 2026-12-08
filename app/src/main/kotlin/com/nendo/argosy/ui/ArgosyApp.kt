@@ -505,7 +505,7 @@ fun ArgosyApp(
     val quickFriendsInputHandler = remember(viewModel, inputDispatcher) {
         QuickFriendsInputHandler(
             controller = viewModel.quickFriends,
-            showQuayPass = { viewModel.quickSettings.state.value.isSocialLinked },
+            showQuayPass = { com.nendo.argosy.BuildConfig.QUAYPASS_ENABLED && viewModel.quickSettings.state.value.isSocialLinked },
             quayPassEnabled = { viewModel.quickSettings.state.value.quayPassEnabled },
             wrapMode = { viewModel.uiState.value.menuWrapMode },
             onToggleQuayPass = { viewModel.quickSettings.toggleQuayPass() },
@@ -1528,7 +1528,7 @@ fun ArgosyApp(
                 friendsPage = {
                     QuickSettingsFriendsPage(
                         state = quickFriendsState,
-                        showQuayPass = quickSettingsState.isSocialLinked,
+                        showQuayPass = com.nendo.argosy.BuildConfig.QUAYPASS_ENABLED && quickSettingsState.isSocialLinked,
                         quayPassEnabled = quickSettingsState.quayPassEnabled,
                         onRowClick = { quickFriendsInputHandler.tapRow(it) },
                         onRowLongClick = { quickFriendsInputHandler.longPressRow(it) },

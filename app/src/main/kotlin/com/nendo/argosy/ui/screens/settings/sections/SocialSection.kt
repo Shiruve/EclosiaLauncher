@@ -1,5 +1,6 @@
 package com.nendo.argosy.ui.screens.settings.sections
 
+import com.nendo.argosy.BuildConfig
 import android.graphics.Bitmap
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
@@ -127,7 +128,7 @@ internal sealed class SocialItem(
                 NotificationsSpacer, NotificationsHeader, NotifyFriendOnline, NotifyFriendPlaying, SuppressInGame,
                 QuayPassSpacer, QuayPassHeader, QuayPassEnabled,
                 UnlinkSpacer, Unlink
-            )
+            ).filter { BuildConfig.QUAYPASS_ENABLED || it.section != "quaypass" }
     }
 }
 

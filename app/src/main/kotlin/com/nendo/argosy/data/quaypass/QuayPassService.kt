@@ -12,6 +12,7 @@ import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.os.Build
 import android.util.Log
+import com.nendo.argosy.BuildConfig
 import androidx.core.content.ContextCompat
 import com.nendo.argosy.data.emulator.PlaySessionTracker
 import com.nendo.argosy.data.local.dao.GameDao
@@ -97,7 +98,7 @@ class QuayPassService @Inject constructor(
     }
 
     init {
-        if (!com.nendo.argosy.libretro.slot.GameSlots.isSlotProcess) startMainProcessWork()
+        if (BuildConfig.QUAYPASS_ENABLED && !com.nendo.argosy.libretro.slot.GameSlots.isSlotProcess) startMainProcessWork()
     }
 
     private fun startMainProcessWork() {
@@ -228,6 +229,7 @@ class QuayPassService @Inject constructor(
     }
 
     private suspend fun tryStart() {
+        if (!BuildConfig.QUAYPASS_ENABLED) return
         if (accountSwitchHold) return
         if (!shouldBeRunning) return
         val target = when {

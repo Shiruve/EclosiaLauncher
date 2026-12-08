@@ -23,6 +23,13 @@ JoiPlay et la restriction de suppression sont des étapes suivantes.
 Ne pas considérer la synchronisation des sauvegardes comme validée avant un
 essai avec des copies de test sur la console et le serveur personnel.
 
+QuayPass (service tiers de proximité d’Argosy) est désactivé explicitement dans
+Eclosia : navigation, réglages, inscription, rafraîchissement et service BLE.
+Il est indépendant de RomM et de ses sauvegardes. Une build optant pour
+`-PquayPassEnabled=true` conserve le contrôle obligatoire des clés publiques du
+serveur ; aucune clé fictive ni désactivation de la vérification des signatures
+n’est utilisée. Cette capacité n’a pas été testée sur console dans cette alpha.
+
 ## Builds par prompt
 
 `version.properties` est la source de vérité. `build=1` donne `a0.0.1-01`.

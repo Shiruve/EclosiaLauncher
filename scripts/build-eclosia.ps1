@@ -8,7 +8,7 @@ try {
         throw 'Configure keystore.properties with the persistent Eclosia signing key first.'
     }
     if ($Tests) {
-        & .\gradlew.bat :app:testDebugUnitTest --tests '*EclosiaVersionTest' --tests '*UpdatePromptRulesTest' --tests '*UpdateApkFilesTest' --tests '*UpdateApkSelectionTest' --tests '*PrivilegedAccessRulesTest' --console=plain
+        & .\gradlew.bat :app:testReleaseUnitTest --tests '*EclosiaVersionTest' --tests '*UpdatePromptRulesTest' --tests '*UpdateApkFilesTest' --tests '*UpdateApkSelectionTest' --tests '*PrivilegedAccessRulesTest' --tests '*NavAvailabilityTest' --console=plain
         if ($LASTEXITCODE -ne 0) { throw 'Update tests failed' }
     }
     & .\gradlew.bat :app:assembleRelease --console=plain

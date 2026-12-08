@@ -3007,7 +3007,7 @@ class SettingsViewModel @Inject constructor(
 
     fun setQuayPassEnabled(enabled: Boolean) {
         viewModelScope.launch {
-            preferencesRepository.setQuayPassEnabled(enabled)
+            preferencesRepository.setQuayPassEnabled(enabled && com.nendo.argosy.BuildConfig.QUAYPASS_ENABLED)
         }
     }
 
@@ -3016,11 +3016,12 @@ class SettingsViewModel @Inject constructor(
      * service cannot scan/advertise without them on Android 12+).
      */
     fun requestEnableQuayPass() {
+        if (!com.nendo.argosy.BuildConfig.QUAYPASS_ENABLED) return
         viewModelScope.launch { _requestBlePermissionEvent.emit(Unit) }
     }
 
     fun onBlePermissionResult(granted: Boolean) {
-        if (granted) {
+        if (granted && com.nendo.argosy.BuildConfig.QUAYPASS_ENABLED) {
             viewModelScope.launch { preferencesRepository.setQuayPassEnabled(true) }
         }
     }

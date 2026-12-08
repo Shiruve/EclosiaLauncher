@@ -375,6 +375,7 @@ class QuickSettingsController(
     }
 
     fun toggleQuayPass() {
+        if (!com.nendo.argosy.BuildConfig.QUAYPASS_ENABLED) return
         scope.launch {
             val prefs = preferencesRepository.userPreferences.first()
             preferencesRepository.setQuayPassEnabled(!prefs.quayPassEnabled)
