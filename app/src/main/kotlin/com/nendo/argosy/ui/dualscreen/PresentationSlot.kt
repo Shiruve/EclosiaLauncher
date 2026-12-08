@@ -20,6 +20,8 @@ value class SlotOwner(val id: String) {
  * falls back.
  */
 sealed interface PresentationSlot {
+    data class EclosiaBrowser(val tile: com.nendo.argosy.ui.screens.eclosia.EclosiaTile?) : PresentationSlot
+
     data object Fallback : PresentationSlot
 
     data class HomeLayoutPreview(val settings: HomeLayoutSettings) : PresentationSlot

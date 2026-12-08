@@ -255,6 +255,7 @@ private fun PresentationSlotScene(
             )
         }
         when (slot) {
+            is PresentationSlot.EclosiaBrowser -> com.nendo.argosy.ui.screens.eclosia.EclosiaStage(slot.tile)
             PresentationSlot.Fallback -> Unit
             is PresentationSlot.HomeLayoutPreview -> Box(
                 modifier = Modifier.fillMaxSize().padding(Dimens.spacingLg),

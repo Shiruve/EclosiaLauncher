@@ -156,6 +156,7 @@ class DisplayPreferencesRepository @Inject constructor(
         val SHOW_STATUS_CLOCK = booleanPreferencesKey("show_status_clock")
         val SHOW_STATUS_BATTERY = booleanPreferencesKey("show_status_battery")
         val SHOW_STATUS_NETWORK = booleanPreferencesKey("show_status_network")
+        val ECLOSIA_APPEARANCE_VERSION = intPreferencesKey("eclosia_appearance_version")
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val PRIMARY_COLOR = intPreferencesKey("primary_color")
         val SECONDARY_COLOR = intPreferencesKey("secondary_color")
@@ -397,6 +398,16 @@ class DisplayPreferencesRepository @Inject constructor(
     val iconPack: Flow<String?> = dataStore.data
         .map { it[Keys.ICON_PACK] }
         .distinctUntilChanged()
+
+    suspend fun applyEclosiaAppearance(primary: Int) {
+        dataStore.edit { prefs ->
+            if ((prefs[Keys.ECLOSIA_APPEARANCE_VERSION] ?: 0) < 2) {
+                prefs[Keys.THEME_MODE] = ThemeMode.LIGHT.name
+                prefs[Keys.PRIMARY_COLOR] = primary
+                prefs[Keys.ECLOSIA_APPEARANCE_VERSION] = 2
+            }
+        }
+    }
 
     suspend fun setThemeMode(mode: ThemeMode) {
         dataStore.edit { it[Keys.THEME_MODE] = mode.name }

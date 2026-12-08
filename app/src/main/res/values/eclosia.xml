@@ -1,0 +1,19 @@
+<resources>
+    <string name="eclosia_brand">Eclosia</string>
+    <string name="eclosia_platforms">Platforms</string>
+    <string name="eclosia_all">All games</string>
+    <string name="eclosia_favorites">Favorites</string>
+    <string name="eclosia_downloads">Downloads</string>
+    <string name="eclosia_search">Search</string>
+    <string name="eclosia_settings">Settings</string>
+    <string name="eclosia_shoulder_hint">L / R · Collections</string>
+    <string name="eclosia_installed">Installed</string>
+    <string name="eclosia_cloud">Available on RomM</string>
+    <string name="eclosia_empty">Your library starts here</string>
+    <string name="eclosia_empty_help">Open settings to connect RomM or scan your games.</string>
+    <string name="eclosia_error">Unable to load the library. Reopen this screen to retry.</string>
+    <string name="eclosia_game_count">%1$d games</string>
+    <string name="eclosia_library">YOUR LIBRARY</string>
+    <string name="eclosia_stage_hint">Choose a platform. Find your next adventure.</string>
+    <string name="eclosia_not_installed">Not installed</string>
+</resources>

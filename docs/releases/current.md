@@ -1,18 +1,19 @@
-# a0.0.1-01
+# a0.0.1-02
 
-Première base Eclosia Launcher, dérivée d’Argosy sous licence GPL-3.0.
+Nouvel accueil Eclosia inspiré de Cocoon, avec des illustrations du thème Shiru.
 
-- Application indépendante : `fr.eclosia.launcher`.
-- Numérotation des livraisons : `a0.0.1-XX`, une livraison par prompt.
-- Recherche et installation des mises à jour depuis les Releases Eclosia.
-- Fonctions Argosy conservées : bibliothèque par plateformes, RomM, téléchargements,
-  fiches de jeux, achievements, sauvegardes et infrastructure double écran.
-- Intégrations Peanuts Native et DroidDeck héritées de la base.
-- QuayPass désactivé dans cette distribution indépendante d’Argosy.
+- Dossiers par plateformes, icônes arrondies, fond clair pointillé et sélection violette.
+- Dock : plateformes, tous les jeux, favoris, téléchargements, recherche et réglages.
+- Bibliothèque locale et RomM réunie ; un clic ouvre la fiche du jeu.
+- Bandeau illustré intégré sur écran unique ou publié sur l’écran compagnon.
+- Navigation tactile et manette ; L/R change de collection, Bas depuis la dernière rangée atteint le dock.
+- Logo : tulipe blanche vectorielle sur violet avec pointillé.
+- Palette claire et violette appliquée une seule fois lors de cette mise à jour.
+- Fiches de jeux avec panneaux arrondis ; les écrans avancés conservent leur structure Argosy.
 
-Cette alpha pose la base technique. L’interface inspirée de Cocoon, la validation
-sur la console, la compatibilité JoiPlay et les règles de suppression propres à
-Eclosia restent à réaliser. Les fonctions RomM/sauvegardes ne sont pas encore
-validées avec le serveur personnel de l’utilisateur.
+Même application et même clé de signature que a0.0.1-01 : installation en mise à jour
+possible, y compris depuis la recherche de mises à jour intégrée.
 
+Cette alpha ne valide pas les intégrations RomM/sauvegardes sur la console personnelle.
+JoiPlay et la restriction de suppression aux seuls jeux RomM restent à réaliser.
 Android 8 minimum ; APK arm64. La confirmation d’installation Android reste requise.

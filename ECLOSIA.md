@@ -15,13 +15,31 @@ Le code Kotlin conserve le namespace amont ; l’application installée utilise
 - Stockage et sauvegardes Peanuts Native avec RomM.
 - Double écran adapté à la console de l’utilisateur.
 
-## État de a0.0.1-01
+## État de a0.0.1-02
 
-Base Argosy importée avec identité et distribution Eclosia. Les fonctions amont
-ne constituent pas une validation des exigences ci-dessus. L’apparence Cocoon,
-JoiPlay et la restriction de suppression sont des étapes suivantes.
-Ne pas considérer la synchronisation des sauvegardes comme validée avant un
-essai avec des copies de test sur la console et le serveur personnel.
+L’accueil et la bibliothèque standard utilisent une grille inspirée de Cocoon :
+dossiers par plateformes, icônes arrondies, sélection violette, fond clair
+pointillé, titre flottant et dock. Tous les jeux et Favoris réunissent les entrées
+locales et RomM. Toucher un jeu ouvre sa fiche existante.
+Les dossiers vides sont masqués ; aucun jeu de démonstration n’est ajouté aux données.
+
+Les illustrations de 25 plateformes proviennent du thème Shiru fourni par
+l’utilisateur et sont copiées sans modification. Une plateforme sans illustration
+utilise une icône de dossier. Le logo vectoriel représente une tulipe blanche
+sur violet avec un pointillé discret.
+
+La sélection publie son bandeau sur l’écran compagnon via DualScreenManager.
+Sur un écran unique suffisamment haut, ce bandeau est intégré à l’accueil.
+La navigation tactile et manette partage les mêmes actions. L’apparence claire
+et violette est appliquée une seule fois à la mise à jour ; les changements de
+réglages ultérieurs restent possibles.
+
+Les fiches de jeux utilisent des panneaux clairs arrondis. Les réglages, collections
+avancées et bibliothèques filtrées conservent leurs composants Argosy. JoiPlay,
+la restriction de suppression aux seuls jeux liés à RomM et la validation de la
+synchronisation Peanuts Native restent à réaliser.
+Ne pas considérer les sauvegardes comme validées avant un essai avec des copies
+de test sur la console et le serveur personnel.
 
 QuayPass (service tiers de proximité d’Argosy) est désactivé explicitement dans
 Eclosia : navigation, réglages, inscription, rafraîchissement et service BLE.

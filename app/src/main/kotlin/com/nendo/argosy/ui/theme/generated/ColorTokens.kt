@@ -11,7 +11,7 @@ import androidx.compose.ui.graphics.Color
 object ColorTokens {
     object Scheme {
         object Dark {
-            val primary = Color(0xFF40C6D6)
+            val primary = Color(0xFFA98AFA)
             val secondary = Color(0xFF26A69A)
             val surface = Color(0xFF13141A)
             val surfaceVariant = Color(0xFF1C1E26)
@@ -22,22 +22,22 @@ object ColorTokens {
             val outlineVariant = Color(0x0FFFFFFF)
         }
         object Light {
-            val primary = Color(0xFF007C91)
-            val secondary = Color(0xFF00766C)
-            val surface = Color(0xFFF3F4F8)
-            val surfaceVariant = Color(0xFFE9EBF0)
-            val surfaceElevated = Color(0xFFDEE1E9)
-            val background = Color(0xFFFBFBFD)
+            val primary = Color(0xFF7756D8)
+            val secondary = Color(0xFF9B7EDB)
+            val surface = Color(0xFFFFFFFF)
+            val surfaceVariant = Color(0xFFEEE9F6)
+            val surfaceElevated = Color(0xFFE9E1FA)
+            val background = Color(0xFFF5F3FA)
             val onSurface = Color(0xFF1C1B1F)
             val outline = Color(0x1F000000)
             val outlineVariant = Color(0x0F000000)
         }
         object DebugOverrides {
             object Dark {
-                val primary = Color(0xFFFF7043)
+                val primary = Color(0xFFA98AFA)
             }
             object Light {
-                val primary = Color(0xFFC63F17)
+                val primary = Color(0xFF7756D8)
             }
         }
     }
@@ -231,6 +231,15 @@ object ColorTokens {
             val rainbowGreen = Color(0xFF5AFFA0)
             val rainbowCyan = Color(0xFF5AD8FF)
             val rainbowViolet = Color(0xFFA05AFF)
+        }
+        object Eclosia {
+            val purple = Color(0xFF7756D8)
+            val paper = Color(0xFFF5F3FA)
+            val ink = Color(0xFF302A43)
+            val white = Color(0xFFFFFFFF)
+            val dots = Color(0xFFDDD7ED)
+            val muted = Color(0xFF81798E)
+            val lavender = Color(0xFFE9E1FA)
         }
     }
 

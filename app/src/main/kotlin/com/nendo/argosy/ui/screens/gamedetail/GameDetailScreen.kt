@@ -43,6 +43,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.Brush
@@ -619,7 +620,9 @@ private fun GameDetailContent(
                                 else Modifier.fillMaxWidth(0.30f)
                             )
                             .fillMaxHeight()
-                            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f))
+                            .padding(Dimens.spacingSm)
+                            .clip(androidx.compose.foundation.shape.RoundedCornerShape(Dimens.radiusPanel))
+                            .background(MaterialTheme.colorScheme.surface)
                     ) {
                         val menuStartPadding = if (isCompactMenu) Dimens.spacingSm else Dimens.spacingXl
                         Column(modifier = Modifier.fillMaxSize()) {

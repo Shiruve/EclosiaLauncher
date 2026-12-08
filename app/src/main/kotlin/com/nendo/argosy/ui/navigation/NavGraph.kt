@@ -84,42 +84,12 @@ fun NavGraph(
         }
 
         composable(Screen.Home.route) { OwnFrostedBackdrop {
-            HomeScreen(
-                isDefaultView = true,
-                videoPreviewBlocked = videoPreviewBlocked,
-                onNavigateToCollections = { collectionId ->
-                    navController.navigate(
-                        if (collectionId > 0) {
-                            Screen.CollectionDetail.createRoute(collectionId)
-                        } else {
-                            Screen.Collections.route
-                        }
-                    )
-                },
-                onGameSelect = { gameId ->
-                    navController.navigate(Screen.GameDetail.createRoute(gameId))
-                },
-                onNavigateToLibrary = { platformId, sourceFilter, filters ->
-                    navController.navigate(
-                        Screen.Library.createRoute(platformId, sourceFilter, filters)
-                    )
-                },
-                onNavigateToDefault = navigateToDefault,
-                onDrawerToggle = onDrawerToggle,
-                onChangelogAction = { action ->
-                    val section = action.settingsSection.name
-                    navController.navigate(Screen.Settings.createRoute(section, action.actionKey))
-                },
-                onNavigateToSettings = { section ->
-                    navController.navigate(Screen.Settings.createRoute(section))
-                },
-                onNavigateToApps = {
-                    navController.navigate(Screen.Apps.route) { launchSingleTop = true }
-                },
-                onPlayMedia = onPlayMedia,
-                onMediaSelect = { itemId ->
-                    navController.navigate(Screen.MediaDetail.createRoute(itemId))
-                }
+            com.nendo.argosy.ui.screens.eclosia.EclosiaBrowserScreen(
+                onGameSelect = { navController.navigate(Screen.GameDetail.createRoute(it)) },
+                onSearch = { navController.navigate(Screen.Search.route) },
+                onDownloads = { navController.navigate(Screen.Downloads.route) },
+                onSettings = { navController.navigate(Screen.Settings.createRoute()) },
+                onDrawerToggle = onDrawerToggle
             )
         } }
 
@@ -146,6 +116,18 @@ fun NavGraph(
             val platformId = backStackEntry.arguments?.getString("platformId")?.toLongOrNull()
             val source = backStackEntry.arguments?.getString("source")
             val filters = backStackEntry.arguments?.getString("filters")
+            if (source == null && filters == null) {
+                com.nendo.argosy.ui.screens.eclosia.EclosiaBrowserScreen(
+                    onGameSelect = { navController.navigate(Screen.GameDetail.createRoute(it)) },
+                    onSearch = { navController.navigate(Screen.Search.route) },
+                    onDownloads = { navController.navigate(Screen.Downloads.route) },
+                    onSettings = { navController.navigate(Screen.Settings.createRoute()) },
+                    onDrawerToggle = onDrawerToggle,
+                    inputRoute = Screen.ROUTE_LIBRARY,
+                    initialSection = 1,
+                    initialPlatformId = platformId
+                )
+            } else {
             LibraryScreen(
                 isDefaultView = false,
                 initialPlatformId = platformId,
@@ -160,6 +142,7 @@ fun NavGraph(
                 onNavigateToDefault = navigateToDefault,
                 onDrawerToggle = onDrawerToggle
             )
+            }
         }
 
         composable(Screen.Collections.route) {

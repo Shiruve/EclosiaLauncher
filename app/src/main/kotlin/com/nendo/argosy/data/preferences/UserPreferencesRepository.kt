@@ -327,6 +327,8 @@ class UserPreferencesRepository @Inject constructor(
 
     // --- Display delegates ---
 
+    suspend fun applyEclosiaAppearance(primary: Int) = displayPrefs.applyEclosiaAppearance(primary)
+
     suspend fun setThemeMode(mode: ThemeMode) = displayPrefs.setThemeMode(mode)
     suspend fun setCustomColors(primary: Int?, secondary: Int?, tertiary: Int?) = displayPrefs.setCustomColors(primary, secondary, tertiary)
 
