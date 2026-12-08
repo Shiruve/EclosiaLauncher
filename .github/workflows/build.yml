@@ -36,7 +36,7 @@ jobs:
       - name: Build and test update flow
         run: |
           chmod +x gradlew
-          ./gradlew :app:assembleDebug :app:testDebugUnitTest --tests '*EclosiaVersionTest' --tests '*UpdatePromptRulesTest' --tests '*UpdateApkFilesTest' --tests '*UpdateApkSelectionTest' --tests '*PrivilegedAccessRulesTest' --tests '*NavAvailabilityTest' --console=plain
+          ./gradlew :app:assembleDebug :app:testDebugUnitTest --tests '*EclosiaVersionTest' --tests '*UpdatePromptRulesTest' --tests '*UpdateApkFilesTest' --tests '*UpdateApkSelectionTest' --tests '*PrivilegedAccessRulesTest' --tests '*NavAvailabilityTest' --tests '*EclosiaBrowserTest' --console=plain --max-workers=2 -Pkotlin.compiler.execution.strategy=in-process -Dorg.gradle.jvmargs="-Xmx12g -XX:+UseParallelGC -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8"
       - uses: actions/upload-artifact@v4
         with:
           name: eclosia-test-results
