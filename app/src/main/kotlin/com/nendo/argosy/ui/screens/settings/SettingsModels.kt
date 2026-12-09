@@ -1817,7 +1817,10 @@ enum class RAWebApiKeyAction { PASTE, CLEAR, CANCEL, SAVE }
 
 enum class RAWebApiKeyStatus { IDLE, VALIDATING, REJECTED, UNREACHABLE, CLIPBOARD_EMPTY }
 
-enum class IgdbCredentialField { CLIENT_ID, SECRET }
+enum class IgdbCredentialField(val screenScraperKey: String? = null) {
+    CLIENT_ID, SECRET,
+    SS_DEV_ID("devid"), SS_DEV_PASSWORD("devpassword"), SS_USER("ssid"), SS_PASSWORD("sspassword")
+}
 
 enum class IgdbEditorAction { PASTE, CLEAR, CANCEL, SAVE }
 
@@ -1852,6 +1855,8 @@ data class IgdbCredentialEditor(
 enum class RescanNotice { NONE, NO_FOLDER, FOLDER_UNREACHABLE, ALL_MISSING }
 
 data class MetadataProvidersState(
+    val screenScraperFields: Set<String> = emptySet(),
+    val screenScraperStatus: IgdbConnectionStatus = IgdbConnectionStatus.NOT_SET_UP,
     val igdbClientId: String = "",
     val hasIgdbSecret: Boolean = false,
     val igdbSecretSuffix: String? = null,

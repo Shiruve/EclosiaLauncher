@@ -351,7 +351,15 @@ internal fun routeConfirm(vm: SettingsViewModel): InputResult {
 
 private fun routeMetadataProvidersConfirm(vm: SettingsViewModel, state: SettingsUiState): InputResult {
     val providers = state.metadataProviders
-    return when (metadataProvidersItemAtFocusIndex(state.focusedIndex, state)) {
+    return when (val item = metadataProvidersItemAtFocusIndex(state.focusedIndex, state)) {
+        MetadataProvidersItem.ScreenScraperStatus -> {
+            if (providers.screenScraperFields.size == 4) vm.verifyScreenScraper()
+            InputResult.HANDLED
+        }
+        is MetadataProvidersItem.ScreenScraper -> {
+            vm.openIgdbEditor(item.field)
+            InputResult.handled(SoundType.OPEN_MODAL)
+        }
         MetadataProvidersItem.IgdbClientId -> {
             vm.openIgdbEditor(IgdbCredentialField.CLIENT_ID)
             InputResult.handled(SoundType.OPEN_MODAL)

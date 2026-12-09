@@ -1,11 +1,18 @@
-# a0.0.1-04
+# a0.0.1-05
 
-- Retour au style sombre du theme Shiru : icones originales sans fond blanc, masque ni bordure ajoutee ; selection par coins lumineux.
-- Ecran de presentation avec le hero complet et son logo superpose, sur fond sombre pointille.
-- Nombre de lignes configurable de 2 a 6 dans Reglages > Interface ; s'applique aux plateformes, aux jeux et aux applications, avec defilement horizontal et navigation manette adaptee.
-- Correction du lancement du second ecran quand les preferences sont chargees apres le premier essai.
-- Nouvelle tentative unique apres mise a jour si un ancien refus du second ecran a ete memorise.
-- Detection de l'ecran de l'activite compagnon depuis son contexte, avant que sa fenetre soit attachee.
-- Le profil Thor place la navigation sur le petit ecran et la presentation sur le grand.
+- Trois lignes par défaut, toujours configurables.
+- L1/R1 parcourt tout le dock, jusqu’aux réglages ; A ouvre la destination.
+- Fiche interactive sur l’écran de présentation, bibliothèque conservée en bas.
+- Logo du jeu à la place du titre quand disponible, y compris les logos distants.
+- Priorité de l’illustration de fond sur une capture provisoire ; choix manuel préservé.
+- Icône, hero et logo PS3 du thème Shiru inclus.
+- Éditeur d’illustrations étendu aux six emplacements, avec import local et réinitialisation.
 
-La validation sur la Thor personnelle reste necessaire si son firmware refuse le lancement de l'activite sur le second ecran.
+ScreenScraper et LaunchBox sont pris en charge via RomM ; IGDB, RetroAchievements,
+libretro-thumbnails et la recherche SteamGridDB existants restent disponibles
+selon la configuration. Connexion directe ScreenScraper ajoutée dans les fournisseurs de métadonnées,
+avec les quatre identifiants propres à l’utilisateur et un test de connexion.
+Recherche manuelle d’illustrations, fanarts et logos ; connexion réelle non
+validée faute d’identifiants de test.
+
+Validation du nouveau routage de fiche sur la Thor personnelle encore nécessaire.

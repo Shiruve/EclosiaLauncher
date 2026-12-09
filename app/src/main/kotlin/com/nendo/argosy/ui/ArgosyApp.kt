@@ -975,7 +975,12 @@ fun ArgosyApp(
     }
 
     LaunchedEffect(inputLifecycle) {
-        viewModel.gamepadInputHandler.eventFlow().flowWithLifecycle(inputLifecycle).collect { input ->            val result = inputDispatcher.dispatch(input)
+        viewModel.gamepadInputHandler.eventFlow().flowWithLifecycle(inputLifecycle).collect { input ->
+            if (dsm?.eclosiaDetailGameId?.value != null) {
+                dsm.eclosiaDetailInput?.invoke(input)
+                return@collect
+            }
+            val result = inputDispatcher.dispatch(input)
             val event = input.event
             val isBumper = event == GamepadEvent.PrevSection || event == GamepadEvent.NextSection
             if (!isBumper || inputDispatcher.hasActiveModal()) viewModel.hideNavBar()
@@ -1098,6 +1103,7 @@ fun ArgosyApp(
 
     LaunchedEffect(inputLifecycle) {
         viewModel.gamepadInputHandler.homeEventFlow().flowWithLifecycle(inputLifecycle).collect { press ->
+            dsm?.closeEclosiaDetail()
             val route = navController.currentDestination?.route
             if (route == null || setupActive) return@collect
             if (isDrawerOpen) closeDrawer()

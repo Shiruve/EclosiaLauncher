@@ -184,7 +184,7 @@ internal fun CompanionDetail.withLiveArt(art: com.nendo.argosy.data.model.Resolv
         spineUrl = art.boxSpinePath ?: spineUrl,
         box3dUrl = art.box3dPath ?: box3dUrl,
         backUrl = art.boxBackPath ?: backUrl,
-        logoUrl = art.logoPath?.takeIf { it.startsWith("/") } ?: logoUrl
+        logoUrl = art.logoPath ?: logoUrl
     )
 }
 
@@ -823,6 +823,17 @@ private fun ShowcaseTitle(detail: CompanionDetail) {
     val theme = LocalArgosyTheme.current
     Column(verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)) {
         detail.subtitle?.let { ShowcaseSubtitle(it, detail.platformSlug, pill = false) }
+        var logoFailed by remember(detail.logoUrl) { mutableStateOf(false) }
+        if (detail.logoUrl != null && !logoFailed) {
+            AsyncImage(
+                model = rememberFileImageModel(detail.logoUrl),
+                contentDescription = detail.title,
+                contentScale = ContentScale.Fit,
+                alignment = Alignment.CenterStart,
+                onError = { logoFailed = true },
+                modifier = Modifier.fillMaxWidth().height(ComponentDefaults.GameShowcase.videoLogoHeightDp.dp)
+            )
+        } else {
         GameTitle(
             title = detail.title,
             titleStyle = MaterialTheme.typography.displayMedium.copy(fontWeight = FontWeight.Bold),
@@ -830,6 +841,7 @@ private fun ShowcaseTitle(detail: CompanionDetail) {
             maxLines = 2,
             adaptiveSize = true
         )
+        }
     }
 }
 

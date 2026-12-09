@@ -15,6 +15,38 @@ Le code Kotlin conserve le namespace amont ; l’application installée utilise
 - Stockage et sauvegardes Peanuts Native avec RomM.
 - Double écran adapté à la console de l’utilisateur.
 
+## Changements de a0.0.1-05
+
+Trois lignes par défaut, appliquées une fois à cette mise à jour et toujours
+configurables. L1/R1 parcourt les sept entrées du dock ; A ouvre notamment
+Rechercher, Téléchargements et Réglages. Les quatre premières entrées changent
+aussi la section de bibliothèque.
+
+Avec deux écrans actifs, choisir un jeu ouvre une navigation de fiche indépendante
+sur le panneau de présentation. La bibliothèque reste sur le panneau de contrôle.
+La manette est dirigée vers la fiche tant qu'elle est ouverte ; Retour ferme sa
+navigation. L'écran unique conserve la navigation habituelle.
+
+La ressource PS3 originale du thème Shiru est incluse. Le logo distant peut
+remplacer le titre dans la fiche. Une capture provisoire ne doit plus masquer
+une source de fond déjà connue ; le choix manuel reste prioritaire.
+
+Fiche > Plus > Illustrations : jaquette, fond/hero, logo et toutes les faces de
+boîte, avec import local et retour à l'image du fournisseur. Renommer et corriger
+l'association de métadonnées utilisent les outils existants de la fiche.
+Les sources existantes sont IGDB, RetroAchievements et libretro-thumbnails,
+ainsi que SteamGridDB, ScreenScraper et LaunchBox via RomM. Une connexion ScreenScraper directe est également disponible dans Réglages >
+Fournisseurs de métadonnées : identifiant/mot de passe développeur et compte
+utilisateur, avec un test de connexion. Le sélecteur consulte directement l’API
+à son ouverture et lors des recherches manuelles ; les résultats par titre
+peuvent couvrir plusieurs versions, à contrôler avant de choisir une image.
+Le fond utilise les fanarts, le logo les wheels ; les captures ne sont pas
+proposées par ce fournisseur comme bannières. Aucun compte de test ni clé
+empruntée n’est embarqué. Connexion réelle encore à vérifier avec les propres
+identifiants ScreenScraper de l’utilisateur.
+
+Validation physique du nouveau routage de fiche sur la Thor encore nécessaire.
+
 ## Changements de a0.0.1-04
 
 L'accueil reprend le fond sombre, le pointillé et les icônes du thème Shiru

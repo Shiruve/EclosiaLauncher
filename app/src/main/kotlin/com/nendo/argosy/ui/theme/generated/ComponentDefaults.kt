@@ -29,7 +29,7 @@ import com.nendo.argosy.data.preferences.ThemeMode
 object ComponentDefaults {
     object Eclosia {
         const val stageTextWidthRatio = 0.55f
-        const val gridRowsDefault = 4
+        const val gridRowsDefault = 3
         const val gridRowsMin = 2
         const val gridRowsMax = 6
         const val backdropColumns = 6

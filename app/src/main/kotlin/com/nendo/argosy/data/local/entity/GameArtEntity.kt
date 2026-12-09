@@ -33,7 +33,11 @@ data class GameArtEntity(
     @ColumnInfo(defaultValue = "0")
     val changeSeq: Long = 0
 ) {
-    val resolvedPath: String? get() = resolveArtPath(overridePath, cachedPath, sourceUrl)
+    val resolvedPath: String? get() = resolveArtPath(
+        overridePath,
+        cachedPath.takeUnless { slot == ArtSlot.BACKGROUND.name && cachedFromUrl == null && sourceUrl != null && cachedPath?.contains("/screenshots/") == true },
+        sourceUrl
+    )
 
     val artSlot: ArtSlot? get() = ArtSlot.entries.firstOrNull { it.name == slot }
 }

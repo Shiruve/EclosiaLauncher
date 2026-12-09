@@ -6,7 +6,7 @@
     <string name="eclosia_downloads">Downloads</string>
     <string name="eclosia_search">Search</string>
     <string name="eclosia_settings">Settings</string>
-    <string name="eclosia_shoulder_hint">L1 / R1 · Collections / Apps</string>
+    <string name="eclosia_shoulder_hint">L1 / R1 · Dock · A Select</string>
     <string name="eclosia_installed">Installed</string>
     <string name="eclosia_cloud">Available on RomM</string>
     <string name="eclosia_empty">Your library starts here</string>
@@ -17,4 +17,11 @@
     <string name="eclosia_stage_hint">Choose a platform. Find your next adventure.</string>
     <string name="eclosia_not_installed">Not installed</string>
     <string name="eclosia_grid_rows_title">Grid rows</string>
+    <string name="settings_metadata_screenscraper">ScreenScraper (direct)</string>
+    <string name="settings_ss_dev_id">Developer ID</string>
+    <string name="settings_ss_dev_password">Developer password</string>
+    <string name="settings_ss_user">ScreenScraper username</string>
+    <string name="settings_ss_password">ScreenScraper password</string>
+    <string name="settings_ss_help">Your own developer credentials and user account are required. Images are fetched when you open the artwork picker.</string>
+    <string name="settings_ss_test">Test ScreenScraper connection</string>
 </resources>

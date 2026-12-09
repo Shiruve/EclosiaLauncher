@@ -418,10 +418,11 @@ class DisplayPreferencesRepository @Inject constructor(
 
     suspend fun applyEclosiaAppearance(primary: Int) {
         dataStore.edit { prefs ->
-            if ((prefs[Keys.ECLOSIA_APPEARANCE_VERSION] ?: 0) < 4) {
+            if ((prefs[Keys.ECLOSIA_APPEARANCE_VERSION] ?: 0) < 5) {
                 prefs[Keys.THEME_MODE] = ThemeMode.DARK.name
                 prefs[Keys.PRIMARY_COLOR] = primary
-                prefs[Keys.ECLOSIA_APPEARANCE_VERSION] = 4
+                prefs[Keys.ECLOSIA_APPEARANCE_VERSION] = 5
+                prefs[Keys.ECLOSIA_GRID_ROWS] = ComponentDefaults.Eclosia.gridRowsDefault
             }
         }
     }

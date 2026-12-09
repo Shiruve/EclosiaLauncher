@@ -1,5 +1,7 @@
 package com.nendo.argosy.ui.screens.eclosia
 
+import com.nendo.argosy.data.local.entity.toResolvedArt
+
 import com.nendo.argosy.data.emulator.PeanutsFrontendEntry
 import com.nendo.argosy.data.emulator.PeanutsNative
 import org.junit.Assert.*
@@ -13,9 +15,10 @@ class EclosiaBrowserTest {
         assertEquals(2, browserFocus(6, 3, 7))
     }
     @Test fun `shoulders include applications and wrap in both directions`() {
-        assertEquals(BrowserSection.APPS.ordinal, browserSection(0, -1))
+        assertEquals(6, browserSection(0, -1))
         assertEquals(BrowserSection.APPS.ordinal, browserSection(2, 1))
-        assertEquals(0, browserSection(3, 1))
+        assertEquals(4, browserSection(3, 1))
+        assertEquals(0, browserSection(6, 1))
     }
     @Test fun `horizontal navigation preserves row and handles partial columns`() {
         assertEquals(6, browserHorizontalFocus(2, 1, 10, 4))
@@ -83,4 +86,17 @@ class EclosiaBrowserTest {
             assertTrue("Preference constructor needs $registers registers; Android permits 255", registers <= 255)
         }
     }
+    @Test fun `banner source wins over screenshot cache and manual selection wins over both`() {
+        val row = com.nendo.argosy.data.local.entity.GameArtEntity(
+            gameId = 1, slot = "BACKGROUND", sourceUrl = "https://example.test/hero.png",
+            cachedPath = "/screenshots/first.jpg")
+        fun resolved(value: com.nendo.argosy.data.local.entity.GameArtEntity) =
+            listOf(value).toResolvedArt().backgroundPath
+        assertEquals(row.sourceUrl, resolved(row))
+        assertEquals("/manual/hero.png", resolved(row.copy(overridePath = "/manual/hero.png")))
+        assertEquals(row.cachedPath, resolved(row.copy(cachedFromUrl = row.sourceUrl)))
+        assertEquals("/backgrounds/legacy.jpg", resolved(row.copy(cachedPath = "/backgrounds/legacy.jpg")))
+        assertEquals("ps3", platformAssetSlug("playstation-3"))
+    }
+
 }

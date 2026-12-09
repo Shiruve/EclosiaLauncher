@@ -2062,11 +2062,13 @@ class GameDetailViewModel @Inject constructor(
         serverArtCandidates = emptyList()
         pickerModalDelegate.setArtPickerSearching()
         viewModelScope.launch {
+            val searchAvailable = slot.pickerConfig.canSearch(state.canSearchCovers || providerArtSource.isDirectConfigured())
             val serverArt = loadServerArt(slot)
             val current = pickerModalDelegate.state.value
             if (!current.showArtPicker || current.artPickerSlot != slot) return@launch
             serverArtCandidates = serverArt
-            if (canSearch) {
+            pickerModalDelegate.setArtPickerCanSearch(searchAvailable)
+            if (searchAvailable) {
                 searchArtwork(game.title)
             } else {
                 showArtCandidates(slot, offlineArtCandidates(slot))
@@ -2123,14 +2125,17 @@ class GameDetailViewModel @Inject constructor(
         }
         pickerModalDelegate.setArtPickerSearching()
         viewModelScope.launch {
-            val onServer = offlineArtCandidates(slot)
+            val direct = providerArtSource.searchDirect(currentGameId, slot, term).map {
+                ArtCandidate(source = it.url, originRes = it.provider.labelRes)
+            }
+            val onServer = offlineArtCandidates(slot) + direct
             val result = romMRepository.searchCovers(term, artType)
             val current = pickerModalDelegate.state.value
-            if (!current.showArtPicker || current.artPickerSlot != slot) return@launch
+            if (!current.showArtPicker || current.artPickerSlot != slot || current.artPickerQuery.trim() != term) return@launch
             when (result) {
                 is RomMResult.Success -> showArtCandidates(
                     slot,
-                    serverArtCandidates + result.data.mapNotNull { resource ->
+                    serverArtCandidates + direct + result.data.mapNotNull { resource ->
                         resource.url?.let { url ->
                             ArtCandidate(
                                 source = url,
@@ -2145,7 +2150,7 @@ class GameDetailViewModel @Inject constructor(
                 is RomMResult.Error -> showArtCandidates(
                     slot,
                     onServer,
-                    error = context.getString(R.string.gamedetail_art_picker_error, result.message)
+                    error = if (providerArtSource.isDirectConfigured()) null else context.getString(R.string.gamedetail_art_picker_error, result.message)
                 )
             }
         }

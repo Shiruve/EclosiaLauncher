@@ -40,7 +40,8 @@ class MetadataProvidersSettingsDelegate @Inject constructor(
     private val providerPrefs: MetadataProviderPreferencesRepository,
     private val verifier: IgdbCredentialVerifier,
     private val metadataService: LocalMetadataService,
-    private val clipboard: ClipboardTextReader
+    private val clipboard: ClipboardTextReader,
+    private val screenScraper: com.nendo.argosy.data.metadata.ScreenScraperClient
 ) {
     private val _state = MutableStateFlow(MetadataProvidersState())
     val state: StateFlow<MetadataProvidersState> = _state.asStateFlow()
@@ -48,6 +49,11 @@ class MetadataProvidersSettingsDelegate @Inject constructor(
     private var verifyJob: Job? = null
 
     fun initialize(scope: CoroutineScope) {
+        scope.launch {
+            providerPrefs.preferences.map { it.screenScraper.keys.toSet() }.distinctUntilChanged().collect { fields ->
+                _state.update { it.copy(screenScraperFields = fields, screenScraperStatus = IgdbConnectionStatus.NOT_SET_UP) }
+            }
+        }
         scope.launch {
             prefsRepository.userPreferences
                 .map { StoredProviders(it.igdbClientId, it.igdbClientSecret, it.hasheousEnabled, it.libretroThumbnailsEnabled) }
@@ -134,11 +140,25 @@ class MetadataProvidersSettingsDelegate @Inject constructor(
         metadataService.refresh()
     }
 
+    fun verifyScreenScraper(scope: CoroutineScope) {
+        if (_state.value.screenScraperStatus == IgdbConnectionStatus.CHECKING) return
+        _state.update { it.copy(screenScraperStatus = IgdbConnectionStatus.CHECKING) }
+        scope.launch {
+            val result = screenScraper.verify()
+            _state.update { it.copy(screenScraperStatus = when (result) {
+                is com.nendo.argosy.data.metadata.ProviderResult.Found -> IgdbConnectionStatus.CONNECTED
+                com.nendo.argosy.data.metadata.ProviderResult.Unauthorized -> IgdbConnectionStatus.INVALID
+                else -> IgdbConnectionStatus.UNREACHABLE
+            }) }
+        }
+    }
+
     fun openEditor(field: IgdbCredentialField) {
         _state.update { state ->
             val stored = when (field) {
                 IgdbCredentialField.CLIENT_ID -> state.igdbClientId.isNotBlank()
                 IgdbCredentialField.SECRET -> state.hasIgdbSecret
+                else -> field.screenScraperKey in state.screenScraperFields
             }
             state.copy(
                 igdbEditor = IgdbCredentialEditor(
@@ -203,10 +223,16 @@ class MetadataProvidersSettingsDelegate @Inject constructor(
     private fun store(scope: CoroutineScope, field: IgdbCredentialField, value: String?) {
         _state.update { it.copy(igdbEditor = null) }
         scope.launch {
+            field.screenScraperKey?.let { key ->
+                providerPrefs.setScreenScraperCredential(key, value)
+                _state.update { it.copy(screenScraperStatus = IgdbConnectionStatus.NOT_SET_UP) }
+                return@launch
+            }
             val prefs = prefsRepository.userPreferences.first()
             when (field) {
                 IgdbCredentialField.CLIENT_ID -> providerPrefs.setIgdbCredentials(value, prefs.igdbClientSecret)
                 IgdbCredentialField.SECRET -> providerPrefs.setIgdbCredentials(prefs.igdbClientId, value)
+                else -> Unit
             }
             verifyStored(scope)
         }

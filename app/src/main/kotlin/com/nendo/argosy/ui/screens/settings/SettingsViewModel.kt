@@ -2452,6 +2452,8 @@ class SettingsViewModel @Inject constructor(
     fun setRAProxyEnabled(enabled: Boolean) = routeSetRAProxyEnabled(this, enabled)
     fun setRAProxyAddress(address: String) = raDelegate.setProxyAddress(viewModelScope, address)
 
+    fun verifyScreenScraper() = metadataProvidersDelegate.verifyScreenScraper(viewModelScope)
+
     fun openIgdbEditor(field: IgdbCredentialField) = metadataProvidersDelegate.openEditor(field)
     fun closeIgdbEditor() = metadataProvidersDelegate.closeEditor()
     fun setIgdbDraft(text: String) = metadataProvidersDelegate.setDraft(text)

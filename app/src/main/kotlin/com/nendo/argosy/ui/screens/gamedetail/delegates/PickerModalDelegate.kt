@@ -168,6 +168,8 @@ class PickerModalDelegate @Inject constructor(
         _state.update { it.copy(artPickerKeyboardOpen = false) }
     }
 
+    fun setArtPickerCanSearch(enabled: Boolean) { _state.update { it.copy(artPickerCanSearch = enabled) } }
+
     fun setArtPickerQuery(query: String) {
         _state.update { it.copy(artPickerQuery = query) }
     }

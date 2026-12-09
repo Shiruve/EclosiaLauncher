@@ -25,18 +25,25 @@ fun IgdbCredentialModal(
     onAction: (IgdbEditorAction) -> Unit,
     onDismiss: () -> Unit
 ) {
-    val secret = editor.field == IgdbCredentialField.SECRET
+    val secret = editor.field in setOf(IgdbCredentialField.SECRET, IgdbCredentialField.SS_DEV_PASSWORD, IgdbCredentialField.SS_PASSWORD)
+    val screenScraperLabel = when (editor.field) {
+        IgdbCredentialField.SS_DEV_ID -> R.string.settings_ss_dev_id
+        IgdbCredentialField.SS_DEV_PASSWORD -> R.string.settings_ss_dev_password
+        IgdbCredentialField.SS_USER -> R.string.settings_ss_user
+        IgdbCredentialField.SS_PASSWORD -> R.string.settings_ss_password
+        else -> null
+    }
     val leadingActions = editor.actions
         .filter { it != IgdbEditorAction.CANCEL && it != IgdbEditorAction.SAVE }
         .map { action -> TextEntryAction(stringResource(labelRes(action))) { onAction(action) } }
 
     TextEntryModal(
         title = stringResource(
-            if (secret) R.string.settings_metadata_igdb_editor_title_secret
+            screenScraperLabel ?: if (secret) R.string.settings_metadata_igdb_editor_title_secret
             else R.string.settings_metadata_igdb_editor_title_client_id
         ),
         label = stringResource(
-            if (secret) R.string.settings_metadata_igdb_editor_field_secret
+            screenScraperLabel ?: if (secret) R.string.settings_metadata_igdb_editor_field_secret
             else R.string.settings_metadata_igdb_editor_field_client_id
         ),
         confirmLabel = stringResource(labelRes(IgdbEditorAction.SAVE)),
@@ -50,7 +57,7 @@ fun IgdbCredentialModal(
             buttonIndex = editor.buttonIndex,
             keyboardRequest = editor.keyboardRequest
         ),
-        message = stringResource(R.string.settings_metadata_igdb_editor_message),
+        message = stringResource(if (screenScraperLabel != null) R.string.settings_ss_help else R.string.settings_metadata_igdb_editor_message),
         errorMessage = if (editor.clipboardEmpty) stringResource(R.string.settings_metadata_igdb_editor_clipboard_empty) else null,
         canSubmit = editor.draft.isNotBlank(),
         keyboardType = if (secret) KeyboardType.Password else KeyboardType.Text,

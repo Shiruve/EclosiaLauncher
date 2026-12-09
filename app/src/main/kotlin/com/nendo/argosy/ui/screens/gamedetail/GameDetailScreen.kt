@@ -475,8 +475,9 @@ private fun GameDetailContent(
     var documentsTopY by remember { mutableIntStateOf(0) }
 
     val headerScrollThreshold = 200
-    val heroOnOtherScreen = DualScreenManagerHolder.instance
-        ?.isCompanionActive?.collectAsState()?.value == true
+    val detailManager = DualScreenManagerHolder.instance
+    val detailOnPresentation = detailManager?.eclosiaDetailGameId?.collectAsState()?.value != null
+    val heroOnOtherScreen = detailManager?.isCompanionActive?.collectAsState()?.value == true && !detailOnPresentation
     val isHeaderCollapsed = !heroOnOtherScreen && scrollState.value > headerScrollThreshold
 
     val menuLayoutState = uiState.menuLayoutState

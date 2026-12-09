@@ -14,8 +14,11 @@ data class MetadataProviderPreferences(
     val igdbClientId: String? = null,
     val igdbClientSecret: String? = null,
     val hasheousEnabled: Boolean = true,
-    val libretroThumbnailsEnabled: Boolean = true
-)
+    val libretroThumbnailsEnabled: Boolean = true,
+    val screenScraper: Map<String, String> = emptyMap()
+) {
+    override fun toString(): String = "MetadataProviderPreferences(credentials=redacted)"
+}
 
 @Singleton
 class MetadataProviderPreferencesRepository @Inject constructor(
@@ -33,7 +36,8 @@ class MetadataProviderPreferencesRepository @Inject constructor(
             igdbClientId = prefs[Keys.IGDB_CLIENT_ID],
             igdbClientSecret = prefs[Keys.IGDB_CLIENT_SECRET],
             hasheousEnabled = prefs[Keys.HASHEOUS_ENABLED] ?: true,
-            libretroThumbnailsEnabled = prefs[Keys.LIBRETRO_THUMBNAILS_ENABLED] ?: true
+            libretroThumbnailsEnabled = prefs[Keys.LIBRETRO_THUMBNAILS_ENABLED] ?: true,
+            screenScraper = SCREEN_SCRAPER_FIELDS.mapNotNull { name -> prefs[stringPreferencesKey("screenscraper_$name")]?.let { name to it } }.toMap()
         )
     }
 
@@ -47,6 +51,19 @@ class MetadataProviderPreferencesRepository @Inject constructor(
             if (id.isNullOrEmpty()) prefs.remove(Keys.IGDB_CLIENT_ID) else prefs[Keys.IGDB_CLIENT_ID] = id
             if (key.isNullOrEmpty()) prefs.remove(Keys.IGDB_CLIENT_SECRET) else prefs[Keys.IGDB_CLIENT_SECRET] = key
         }
+    }
+
+    suspend fun setScreenScraperCredential(field: String, value: String?) {
+        require(field in SCREEN_SCRAPER_FIELDS)
+        dataStore.edit { prefs ->
+            val key = stringPreferencesKey("screenscraper_$field")
+            val text = value?.trim().orEmpty()
+            if (text.isEmpty()) prefs.remove(key) else prefs[key] = text
+        }
+    }
+
+    companion object {
+        val SCREEN_SCRAPER_FIELDS = setOf("devid", "devpassword", "ssid", "sspassword")
     }
 
     suspend fun setHasheousEnabled(enabled: Boolean) {

@@ -95,6 +95,7 @@ fun PresentationSlotContent(
     val lastActivity = manager?.lastUserActivityAtMs?.collectAsState()?.value ?: 0L
     val gameActive = manager?.swappedIsGameActive?.collectAsState()?.value ?: false
     val mediaPlayback = manager?.mediaPlayback?.collectAsState()?.value
+    val eclosiaDetailId = manager?.eclosiaDetailGameId?.collectAsState()?.value
     val wizardActive = manager?.isWizardActive?.collectAsState()?.value ?: false
     val artSource = com.nendo.argosy.ui.common.LocalImageCacheManager.current
         ?: manager?.imageCacheManager
@@ -118,7 +119,11 @@ fun PresentationSlotContent(
             onWake = { manager?.notifyUserActivity("presentationDimmerTap") }
         ) {
             PresentationRunningGames(slot) {
-                PresentationSlotBody(slot, showControlHints, showsNotifications)
+                if (eclosiaDetailId != null && !gameActive && manager != null) {
+                    com.nendo.argosy.ui.screens.eclosia.EclosiaDetailHost(eclosiaDetailId)
+                } else {
+                    PresentationSlotBody(slot, showControlHints, showsNotifications)
+                }
             }
         }
     }

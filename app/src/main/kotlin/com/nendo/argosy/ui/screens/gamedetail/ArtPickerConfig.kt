@@ -56,7 +56,7 @@ val ArtSlot.pickerConfig: ArtPickerConfig
         )
     }
 
-val PICKABLE_ART_SLOTS: List<ArtSlot> = listOf(ArtSlot.COVER, ArtSlot.BACKGROUND, ArtSlot.LOGO, ArtSlot.BOX_3D)
+val PICKABLE_ART_SLOTS: List<ArtSlot> = ArtSlot.entries
 
 fun ArtSlot.stepped(delta: Int): ArtSlot {
     val index = PICKABLE_ART_SLOTS.indexOf(this).coerceAtLeast(0)

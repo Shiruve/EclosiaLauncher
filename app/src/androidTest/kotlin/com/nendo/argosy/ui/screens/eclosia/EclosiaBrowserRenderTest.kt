@@ -46,7 +46,7 @@ class EclosiaBrowserRenderTest {
     @Test fun fourRowsScrollHorizontally() {
         val tiles = (0 until 80).map { EclosiaTile(it.toLong(), "Folder $it") }
         compose.setContent {
-            MaterialTheme { EclosiaBrowserContent(EclosiaBrowserState(tiles, loading = false), 0, null,
+            MaterialTheme { EclosiaBrowserContent(EclosiaBrowserState(tiles, rows = 4, loading = false), 0, null,
                 openTile = {}, openDock = {}) }
         }
         val first = compose.onNode(hasContentDescription("Folder 0") and hasAnyAncestor(hasScrollToIndexAction())).fetchSemanticsNode().boundsInRoot

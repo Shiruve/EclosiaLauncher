@@ -49,6 +49,8 @@ internal sealed class MetadataProvidersItem(val key: String, val section: String
     data object IgdbClientId : Row("igdbClientId", "igdb", R.string.settings_metadata_igdb_client_id_title)
     data object IgdbSecret : Row("igdbSecret", "igdb", R.string.settings_metadata_igdb_secret_title)
     data object IgdbStatus : Row("igdbStatus", "igdb", R.string.settings_metadata_igdb_status_title)
+    data object ScreenScraperStatus : Row("ssStatus", "screenscraper", R.string.settings_ss_test)
+    class ScreenScraper(val field: IgdbCredentialField, @StringRes label: Int) : Row("ss_${field.name}", "screenscraper", label)
     data object RaWebApiKey : Row("metadataRaWebApiKey", "ra", R.string.settings_metadata_ra_key_title)
     data object Hasheous : Row("hasheous", "free", R.string.settings_metadata_hasheous_title)
     data object LibretroThumbnails : Row("libretroThumbnails", "free", R.string.settings_metadata_thumbnails_title)
@@ -57,10 +59,14 @@ internal sealed class MetadataProvidersItem(val key: String, val section: String
     data object MissingRoms : Row("missingRoms", "library", R.string.settings_metadata_missing_title)
 
     companion object {
-        val ALL: List<MetadataProvidersItem>
-            get() = listOf(
+        val ALL: List<MetadataProvidersItem> = listOf(
                 Header("igdbHeader", "igdb", R.string.settings_metadata_section_igdb),
                 IgdbClientId, IgdbSecret, IgdbStatus,
+                Header("ssHeader", "screenscraper", R.string.settings_metadata_screenscraper),
+                ScreenScraper(IgdbCredentialField.SS_DEV_ID, R.string.settings_ss_dev_id),
+                ScreenScraper(IgdbCredentialField.SS_DEV_PASSWORD, R.string.settings_ss_dev_password),
+                ScreenScraper(IgdbCredentialField.SS_USER, R.string.settings_ss_user),
+                ScreenScraper(IgdbCredentialField.SS_PASSWORD, R.string.settings_ss_password), ScreenScraperStatus,
                 Header("raHeader", "ra", R.string.settings_metadata_section_ra),
                 RaWebApiKey,
                 Header("freeHeader", "free", R.string.settings_metadata_section_free),
@@ -85,6 +91,7 @@ internal val metadataProvidersLayout = SettingsLayout<MetadataProvidersItem, Met
     sectionTitleRes = {
         when (it) {
             "igdb" -> R.string.settings_metadata_section_igdb
+            "screenscraper" -> R.string.settings_metadata_screenscraper
             "ra" -> R.string.settings_metadata_section_ra
             "free" -> R.string.settings_metadata_section_free
             "library" -> R.string.settings_metadata_section_library
@@ -145,6 +152,24 @@ fun MetadataProvidersSection(uiState: SettingsUiState, viewModel: SettingsViewMo
                 if (item.key != "igdbHeader") Spacer(modifier = Modifier.height(Dimens.spacingSm))
                 SectionHeader(stringResource(item.titleRes))
             }
+            is MetadataProvidersItem.ScreenScraperStatus -> ActionPreference(
+                icon = Icons.Default.Wifi,
+                title = stringResource(item.labelRes),
+                subtitle = stringResource(R.string.settings_ss_help),
+                trailingText = stringResource(providers.screenScraperStatus.labelRes()),
+                isFocused = isFocused(item),
+                isEnabled = providers.screenScraperFields.size == 4 && providers.screenScraperStatus != IgdbConnectionStatus.CHECKING,
+                onClick = { focusThen(item) { viewModel.verifyScreenScraper() } }
+            )
+            is MetadataProvidersItem.ScreenScraper -> ActionPreference(
+                icon = Icons.Default.Key,
+                title = stringResource(item.labelRes),
+                subtitle = stringResource(R.string.settings_ss_help),
+                trailingText = stringResource(if (item.field.screenScraperKey in providers.screenScraperFields)
+                    R.string.settings_metadata_value_saved_short else R.string.settings_metadata_value_not_set),
+                isFocused = isFocused(item),
+                onClick = { focusThen(item) { viewModel.openIgdbEditor(item.field) } }
+            )
             is MetadataProvidersItem.IgdbClientId -> ActionPreference(
                 icon = Icons.Default.Badge,
                 title = stringResource(item.labelRes),

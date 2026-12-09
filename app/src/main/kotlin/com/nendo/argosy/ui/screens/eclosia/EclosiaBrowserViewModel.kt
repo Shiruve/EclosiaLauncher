@@ -34,7 +34,7 @@ internal fun browserHorizontalFocus(current: Int, delta: Int, count: Int, rows: 
     return (column * rows + current.mod(rows)).coerceAtMost(count - 1)
 }
 
-internal fun browserSection(current: Int, delta: Int): Int = (current + delta).mod(BrowserSection.entries.size)
+internal fun browserSection(current: Int, delta: Int): Int = (current + delta).mod(EclosiaBrowserViewModel.DOCK_COUNT)
 
 internal fun browserFocus(current: Int, delta: Int, count: Int): Int =
     if (count == 0) 0 else (current + delta).mod(count)
@@ -137,7 +137,11 @@ class EclosiaBrowserViewModel @Inject constructor(
     fun focusDock(delta: Int = 0) { _dock.value = ((_dock.value ?: 0) + delta).mod(DOCK_COUNT) }
     fun leaveDock() { _dock.value = null }
     fun openPlatform(id: Long) { location.value = BrowserLocation(platformId = id); _focus.value = 0 }
-    fun cycleSection(delta: Int) { showSection(browserSection(location.value.section.ordinal, delta)) }
+    fun cycleSection(delta: Int) {
+        val next = browserSection(_dock.value ?: location.value.section.ordinal, delta)
+        if (next < BrowserSection.entries.size) showSection(next)
+        _dock.value = next
+    }
     fun showSection(section: Int) { location.value = BrowserLocation(BrowserSection.entries[section]); _focus.value = 0; _dock.value = null }
     fun back(): Boolean {
         if (location.value == BrowserLocation()) return false
@@ -147,7 +151,7 @@ class EclosiaBrowserViewModel @Inject constructor(
     companion object { const val DOCK_COUNT = 7 }
 }
 
-private val platformAssets = setOf("switch", "n3ds", "nds", "gc", "wii", "wiiu", "gba", "gb", "gbc", "nes", "snes", "n64", "psx", "ps2", "psp", "psvita", "dreamcast", "saturn", "genesis", "mastersystem", "gamegear", "android", "steam", "windows", "rpgmaker")
+private val platformAssets = setOf("switch", "n3ds", "nds", "gc", "wii", "wiiu", "gba", "gb", "gbc", "nes", "snes", "n64", "psx", "ps2", "ps3", "psp", "psvita", "dreamcast", "saturn", "genesis", "mastersystem", "gamegear", "android", "steam", "windows", "rpgmaker")
 internal fun platformAssetSlug(slug: String): String? {
     val mapped = when (slug) {
         "3ds", "new_nintendo3ds", "new-nintendo-3ds" -> "n3ds"; "gamecube", "ngc", "nintendo-gamecube" -> "gc"; "sfc" -> "snes"; "famicom" -> "nes"
@@ -155,6 +159,7 @@ internal fun platformAssetSlug(slug: String): String? {
         "dsi", "ndsi", "nintendo-dsi", "nintendo_dsi" -> "nds"
         "vita" -> "psvita"
         "megadrive" -> "genesis"; "ps1", "playstation" -> "psx"
+        "playstation3", "playstation-3", "sony-playstation-3" -> "ps3"
         "androidgames", "androidapps", "android_app" -> "android"
         else -> slug
     }

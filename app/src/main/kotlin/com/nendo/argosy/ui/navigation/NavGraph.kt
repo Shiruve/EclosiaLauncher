@@ -51,11 +51,19 @@ fun NavGraph(
     argosyViewModel: ArgosyViewModel,
     modifier: Modifier = Modifier,
     videoPreviewBlocked: Boolean = false,
+    onRootBack: () -> Unit = {},
+    isPresentationSurface: Boolean = false,
     onPlayMedia: (itemId: String, startOver: Boolean) -> Unit = { _, _ -> }
 ) {
-    val navigateToDefault = remember {
+    val openGameDetail: (Long) -> Unit = { gameId ->
+        if (isPresentationSurface || com.nendo.argosy.DualScreenManagerHolder.instance?.openEclosiaDetail(gameId) != true) {
+            navController.navigate(Screen.GameDetail.createRoute(gameId))
+        }
+    }
+    val navigateToDefault = remember(isPresentationSurface, onRootBack) {
         {
-            navController.navigate(Screen.Home.route) {
+            if (isPresentationSurface) onRootBack()
+            else navController.navigate(Screen.Home.route) {
                 popUpTo(0) { inclusive = true }
             }
         }
@@ -84,7 +92,7 @@ fun NavGraph(
 
         composable(Screen.Home.route) { OwnFrostedBackdrop {
             com.nendo.argosy.ui.screens.eclosia.EclosiaBrowserScreen(
-                onGameSelect = { navController.navigate(Screen.GameDetail.createRoute(it)) },
+                onGameSelect = { openGameDetail(it) },
                 onSearch = { navController.navigate(Screen.Search.route) },
                 onDownloads = { navController.navigate(Screen.Downloads.route) },
                 onSettings = { navController.navigate(Screen.Settings.createRoute()) },
@@ -117,7 +125,7 @@ fun NavGraph(
             val filters = backStackEntry.arguments?.getString("filters")
             if (eclosiaBrowserOwnsDock(Screen.Library.route, source, filters)) {
                 com.nendo.argosy.ui.screens.eclosia.EclosiaBrowserScreen(
-                    onGameSelect = { navController.navigate(Screen.GameDetail.createRoute(it)) },
+                    onGameSelect = { openGameDetail(it) },
                     onSearch = { navController.navigate(Screen.Search.route) },
                     onDownloads = { navController.navigate(Screen.Downloads.route) },
                     onSettings = { navController.navigate(Screen.Settings.createRoute()) },
@@ -133,7 +141,7 @@ fun NavGraph(
                 initialSource = source,
                 initialTileFilters = filters,
                 onGameSelect = { gameId ->
-                    navController.navigate(Screen.GameDetail.createRoute(gameId))
+                    openGameDetail(gameId)
                 },
                 onMediaLibrarySelect = { libraryId ->
                     navController.navigate(Screen.MediaLibrary.createRoute(libraryId))
@@ -163,7 +171,7 @@ fun NavGraph(
             CollectionDetailScreen(
                 onBack = { navController.popBackStack() },
                 onGameClick = { gameId ->
-                    navController.navigate(Screen.GameDetail.createRoute(gameId))
+                    openGameDetail(gameId)
                 }
             )
         }
@@ -191,7 +199,7 @@ fun NavGraph(
             VirtualCategoryScreen(
                 onBack = { navController.popBackStack() },
                 onGameClick = { gameId ->
-                    navController.navigate(Screen.GameDetail.createRoute(gameId))
+                    openGameDetail(gameId)
                 }
             )
         }
@@ -201,7 +209,7 @@ fun NavGraph(
                 onBack = navigateToDefault,
                 onDrawerToggle = onDrawerToggle,
                 onNavigateToGame = { gameId ->
-                    navController.navigate(Screen.GameDetail.createRoute(gameId))
+                    openGameDetail(gameId)
                 }
             )
         }
@@ -226,7 +234,7 @@ fun NavGraph(
                 onBack = { if (!navController.popBackStack()) navigateToDefault() },
                 onDrawerToggle = onDrawerToggle,
                 onNavigateToGame = { gameId ->
-                    navController.navigate(Screen.GameDetail.createRoute(gameId))
+                    openGameDetail(gameId)
                 }
             )
         }
@@ -241,7 +249,7 @@ fun NavGraph(
         composable(route = Screen.Running.route) {
             RunningAppsScreen(
                 onBack = navigateToDefault,
-                onOpenGame = { gameId -> navController.navigate(Screen.GameDetail.createRoute(gameId)) },
+                onOpenGame = { gameId -> openGameDetail(gameId) },
                 onOpenNowPlaying = { navController.navigate(Screen.NowPlaying.route) }
             )
         }
@@ -293,14 +301,14 @@ fun NavGraph(
             GameDetailScreen(
                 gameId = gameId,
                 argosyViewModel = argosyViewModel,
-                onBack = { navController.popBackStack() },
+                onBack = { if (!navController.popBackStack()) onRootBack() },
                 onNavigateToPlatformSettings = { platformId ->
                     navController.navigate(
                         Screen.Settings.createRoute(section = "platform_detail", platformId = platformId)
                     )
                 },
                 onNavigateToGame = { relatedGameId ->
-                    navController.navigate(Screen.GameDetail.createRoute(relatedGameId))
+                    openGameDetail(relatedGameId)
                 },
                 onOpenSaveTimeline = { timelineGameId ->
                     navController.navigate(Screen.SaveTimeline.createRoute(timelineGameId))
@@ -392,7 +400,7 @@ fun NavGraph(
             SearchScreen(
                 initialQuery = backStackEntry.arguments?.getString(Screen.Search.ARG_QUERY),
                 onGameSelect = { gameId ->
-                    navController.navigate(Screen.GameDetail.createRoute(gameId))
+                    openGameDetail(gameId)
                 },
                 onMediaSelect = { itemId ->
                     navController.navigate(Screen.MediaDetail.createRoute(itemId))
@@ -421,7 +429,7 @@ fun NavGraph(
                     navController.navigate(Screen.UserProfile.createRoute(userId))
                 },
                 onNavigateToGameDetail = { gameId ->
-                    navController.navigate(Screen.GameDetail.createRoute(gameId.toLong()))
+                    openGameDetail(gameId.toLong())
                 },
                 onNavigateToSocialSettings = {
                     navController.navigate(Screen.Settings.createRoute(section = "social"))
@@ -441,7 +449,7 @@ fun NavGraph(
                 userId = userId,
                 onBack = { navController.popBackStack() },
                 onNavigateToGameDetail = { gameId ->
-                    navController.navigate(Screen.GameDetail.createRoute(gameId.toLong()))
+                    openGameDetail(gameId.toLong())
                 }
             )
         }
@@ -455,7 +463,7 @@ fun NavGraph(
                 eventId = eventId,
                 onBack = { navController.popBackStack() },
                 onNavigateToGame = { gameId ->
-                    navController.navigate(Screen.GameDetail.createRoute(gameId))
+                    openGameDetail(gameId)
                 },
                 onViewProfile = { userId ->
                     navController.navigate(Screen.UserProfile.createRoute(userId))

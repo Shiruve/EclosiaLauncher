@@ -613,6 +613,7 @@ class DualScreenManager(
     fun hasLiveSession(): Boolean = playSessionTracker.activeSession.value?.isStream == false
 
     fun teardownCompanion() {
+        closeEclosiaDetail()
         stopStartupGuard()
         companionLaunchJob?.cancel()
         companionLaunchJob = null
@@ -2667,10 +2668,20 @@ class DualScreenManager(
         }
     }
 
-    /**
-     * Puts a surface on the display holding the app-target role, and does nothing when no display
-     * holds it.
-     */
+    private val _eclosiaDetailGameId = MutableStateFlow<Long?>(null)
+    val eclosiaDetailGameId: StateFlow<Long?> = _eclosiaDetailGameId
+    var eclosiaDetailInput: ((com.nendo.argosy.ui.input.GamepadInput) -> Unit)? = null
+
+    fun openEclosiaDetail(gameId: Long): Boolean {
+        if (!_hasPresentationScreen.value || !_isCompanionActive.value || sessionStateStore.hasActiveSession()) return false
+        _eclosiaDetailGameId.value = gameId
+        return true
+    }
+
+    fun closeEclosiaDetail() {
+        _eclosiaDetailGameId.value = null
+    }
+
     fun ensureAppScreenLaunched() {
         releaseStaleAppScreens()
         if (!sessionStateStore.isDualScreenEnabled()) return

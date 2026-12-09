@@ -16,9 +16,9 @@ class MetadataProvidersFocusTest {
 
     @Test
     fun `every row of the default section is reachable`() {
-        assertEquals(7, metadataProvidersMaxFocusIndex(defaultState))
+        assertEquals(12, metadataProvidersMaxFocusIndex(defaultState))
         assertEquals(MetadataProvidersItem.IgdbClientId, metadataProvidersItemAtFocusIndex(0, defaultState))
-        assertEquals(MetadataProvidersItem.ScanForGames, metadataProvidersItemAtFocusIndex(7, defaultState))
+        assertEquals(MetadataProvidersItem.ScanForGames, metadataProvidersItemAtFocusIndex(12, defaultState))
     }
 
     @Test

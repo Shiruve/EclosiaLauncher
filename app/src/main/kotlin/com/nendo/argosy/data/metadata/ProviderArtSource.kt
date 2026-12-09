@@ -18,13 +18,22 @@ class ProviderArtSource @Inject constructor(
     private val igdb: IgdbClient,
     private val retroAchievements: RetroAchievementsLookup,
     private val thumbnailProbe: ThumbnailProbe,
-    private val settingsSource: MetadataProviderSettingsSource
+    private val settingsSource: MetadataProviderSettingsSource,
+    private val screenScraper: ScreenScraperClient
 ) {
-    suspend fun artFor(gameId: Long, slot: ArtSlot): List<ServerArt> {
-        if (slot != ArtSlot.COVER && slot != ArtSlot.BACKGROUND) return emptyList()
+    suspend fun isDirectConfigured(): Boolean = screenScraper.isConfigured()
+
+    suspend fun searchDirect(gameId: Long, slot: ArtSlot, query: String): List<ServerArt> {
         val game = store.game(gameId) ?: return emptyList()
+        return screenScraper.artFor(if (query == game.title) game else game.copy(title = query, ssId = null), slot)
+    }
+
+    suspend fun artFor(gameId: Long, slot: ArtSlot): List<ServerArt> {
+        val game = store.game(gameId) ?: return emptyList()
+        val direct = screenScraper.artFor(game, slot)
+        if (slot != ArtSlot.COVER && slot != ArtSlot.BACKGROUND) return direct
         val settings = settingsSource.read()
-        return (igdbArt(game, slot, settings) + raArt(game, slot, settings) + libretroArt(game, slot, settings))
+        return (direct + igdbArt(game, slot, settings) + raArt(game, slot, settings) + libretroArt(game, slot, settings))
             .distinctBy { it.url }
     }
 

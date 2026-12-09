@@ -507,7 +507,7 @@ class ImageCacheManager @Inject constructor(
         url: String,
         reason: String
     ) {
-        Logger.warn(TAG, "$kind candidate ${index + 1}/$total rejected for $idLabel ($reason): $url")
+        Logger.warn(TAG, "$kind candidate ${index + 1}/$total rejected for $idLabel ($reason): ${url.substringBefore('?')}")
     }
 
     private fun logAllCandidatesRejected(kind: String, idLabel: String, request: ImageCacheRequest) {
@@ -532,10 +532,10 @@ class ImageCacheManager @Inject constructor(
         return try {
             artworkFetcher.open(url).use { response -> decodeArtwork(url, response, maxWidth) }
         } catch (e: java.io.FileNotFoundException) {
-            Logger.warn(TAG, "Image not found: $url")
+            Logger.warn(TAG, "Image not found: ${url.substringBefore('?')}")
             null
         } catch (e: Throwable) {
-            Logger.warn(TAG, "Failed to download image from $url: ${e.javaClass.simpleName}: ${e.message}")
+            Logger.warn(TAG, "Failed to download image from ${url.substringBefore('?')}: ${e.javaClass.simpleName}")
             null
         }
     }
@@ -544,17 +544,17 @@ class ImageCacheManager @Inject constructor(
         val status = response.status
         if (response.isGone) {
             missingArt.markMissing(url)
-            Logger.warn(TAG, "Image not on the server ($status), skipping it for a while: $url")
+            Logger.warn(TAG, "Image not on the server ($status), skipping it for a while: ${url.substringBefore('?')}")
             return null
         }
         if (!response.isSuccess) {
-            Logger.warn(TAG, "Image request failed ($status): $url")
+            Logger.warn(TAG, "Image request failed ($status): ${url.substringBefore('?')}")
             return null
         }
         val contentType = response.contentType?.lowercase()
         if (contentType != null && DOCUMENT_CONTENT_TYPES.any { contentType.contains(it) }) {
             missingArt.markMissing(url)
-            Logger.warn(TAG, "Served a document, not an image ($contentType), skipping it for a while: $url")
+            Logger.warn(TAG, "Served a document, not an image ($contentType), skipping it for a while: ${url.substringBefore('?')}")
             return null
         }
 
@@ -572,7 +572,7 @@ class ImageCacheManager @Inject constructor(
                 decodeSampled(maxWidth) { options ->
                     BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
                 } ?: run {
-                    Logger.warn(TAG, "Response did not decode as an image: $url")
+                    Logger.warn(TAG, "Response did not decode as an image: ${url.substringBefore('?')}")
                     null
                 }
             } else {
@@ -1021,7 +1021,7 @@ class ImageCacheManager @Inject constructor(
             val cachedPaths = cacheScreenshotRows(gameId, "ss_g$gameId", maxWidth = 960, quality = 80)
             if (cachedPaths.isEmpty()) return@launch
             val background = gameArtDao.get(gameId, ArtSlot.BACKGROUND.name)
-            if (background?.cachedPath == null) {
+            if (background?.cachedPath == null && background?.sourceUrl == null && background?.overridePath == null) {
                 val backgroundPath = cachedPaths.getOrNull(1) ?: cachedPaths.first()
                 gameArtDao.setCached(gameId, ArtSlot.BACKGROUND, backgroundPath, null)
                 Log.d(TAG, "Set screenshot ${if (cachedPaths.size > 1) "2" else "1"} as background for gameId $gameId")
@@ -1246,13 +1246,13 @@ class ImageCacheManager @Inject constructor(
         return try {
             artworkFetcher.open(url).use { response ->
                 if (!response.isSuccess) {
-                    Log.e(TAG, "Failed to download bitmap from $url: HTTP ${response.status}")
+                    Log.e(TAG, "Failed to download bitmap from ${url.substringBefore('?')}: HTTP ${response.status}")
                     return null
                 }
                 response.body().use { BitmapFactory.decodeStream(it) }
             }
         } catch (e: Exception) {
-            Log.e(TAG, "Failed to download bitmap from $url: ${e.javaClass.simpleName}: ${e.message}", e)
+            Log.e(TAG, "Failed to download bitmap from ${url.substringBefore('?')}: ${e.javaClass.simpleName}")
             null
         }
     }
@@ -1576,7 +1576,7 @@ class ImageCacheManager @Inject constructor(
             is ArtworkHead.Present -> ServerHead.Modified(head.lastModifiedMillis)
             ArtworkHead.Gone -> {
                 missingArt.markMissing(url)
-                Logger.warn(TAG, "Image not on the server, skipping it for a while: $url")
+                Logger.warn(TAG, "Image not on the server, skipping it for a while: ${url.substringBefore('?')}")
                 ServerHead.Gone
             }
             ArtworkHead.Unknown -> ServerHead.Unknown
