@@ -16,6 +16,8 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.shareIn
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.distinctUntilChanged
 import java.time.Instant
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -157,7 +159,6 @@ class UserPreferencesRepository @Inject constructor(
             stageDownloadsInternally = storage.stageDownloadsInternally,
             folderNameFromRom = storage.folderNameFromRom,
             platformFoldersFromServer = storage.platformFoldersFromServer,
-            eclosiaGridRows = display.eclosiaGridRows,
             gridDensity = display.gridDensity,
             libraryLayout = display.libraryLayout,
             libraryListStyle = display.libraryListStyle,
@@ -307,6 +308,8 @@ class UserPreferencesRepository @Inject constructor(
     }
 
     val userPreferences: Flow<UserPreferences> = preferencesSource
+
+    val eclosiaGridRows: Flow<Int> = displayPrefs.preferences.map { it.eclosiaGridRows }.distinctUntilChanged()
 
     val preferences: Flow<UserPreferences> = userPreferences
 
@@ -1000,7 +1003,6 @@ data class UserPreferences(
     val stageDownloadsInternally: Boolean = true,
     val folderNameFromRom: Boolean = false,
     val platformFoldersFromServer: Boolean = false,
-    val eclosiaGridRows: Int = com.nendo.argosy.ui.theme.generated.ComponentDefaults.Eclosia.gridRowsDefault,
     val gridDensity: GridDensity = GridDensity.NORMAL,
     val libraryLayout: LibraryLayout = LibraryLayout.GRID,
     val libraryListStyle: LibraryListStyle = LibraryListStyle.RELAXED,

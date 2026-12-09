@@ -69,10 +69,10 @@ class EclosiaBrowserViewModel @Inject constructor(
         androidScanner.scanInstalledGames(enrichMetadata = false)
         apps.getInstalledApps(includeSystemApps = true)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
-    private val visibleApps = combine(installedApps, preferencesRepository.preferences) { installed, prefs ->
+    private val visibleApps = combine(installedApps, preferencesRepository.preferences, preferencesRepository.eclosiaGridRows) { installed, prefs, rows ->
         com.nendo.argosy.data.repository.AppListFilter.ordered(installed.filter {
             com.nendo.argosy.data.repository.AppListFilter.isShown(it, prefs.hiddenApps, prefs.visibleSystemApps, false)
-        }, prefs.appOrder) to prefs.eclosiaGridRows
+        }, prefs.appOrder) to rows
     }
     private val _launches = MutableSharedFlow<Pair<android.content.Intent, android.os.Bundle?>>()
     val launches = _launches.asSharedFlow()

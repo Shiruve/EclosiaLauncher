@@ -434,6 +434,7 @@ internal fun routeObserveModalResetSignal(vm: SettingsViewModel) {
 internal fun routeLoadSettings(vm: SettingsViewModel) {
     vm.viewModelScope.launch {
         val prefs = vm.preferencesRepository.preferences.first()
+        val eclosiaGridRows = vm.preferencesRepository.eclosiaGridRows.first()
         val installedEmulators = vm.emulatorDetector.detectEmulators()
         val platforms = vm.platformRepository.observeAllPlatforms().first()
 
@@ -612,7 +613,7 @@ internal fun routeLoadSettings(vm: SettingsViewModel) {
             bodyFontName = prefs.bodyFontName,
             displayFontScale = prefs.displayFontScale,
             bodyFontScale = prefs.bodyFontScale,
-            eclosiaGridRows = prefs.eclosiaGridRows,
+            eclosiaGridRows = eclosiaGridRows,
             gridDensity = prefs.gridDensity,
             libraryLayout = prefs.libraryLayout,
             libraryListStyle = prefs.libraryListStyle,

@@ -74,4 +74,13 @@ class EclosiaBrowserTest {
         assertEquals(7, browserHorizontalFocus(5, 1, 8, 3))
         assertEquals(0, browserHorizontalFocus(6, 1, 8, 3))
     }
+    @Test fun `preference constructors fit the Android DEX invocation register budget`() {
+        val constructors = com.nendo.argosy.data.preferences.UserPreferences::class.java.declaredConstructors
+        for (constructor in constructors) {
+            val registers = constructor.parameterTypes.fold(1) { count, type ->
+                count + if (type == java.lang.Long.TYPE || type == java.lang.Double.TYPE) 2 else 1
+            }
+            assertTrue("Preference constructor needs $registers registers; Android permits 255", registers <= 255)
+        }
+    }
 }
