@@ -60,6 +60,10 @@ class EclosiaBrowserTest {
         val files = listOf("First.nutshell", "Second.nutshell").map {
             com.nendo.argosy.data.scanner.SwitchScanFile(java.io.File(it), "switch", pkg)
         }
+        val invalid = com.nendo.argosy.data.scanner.SwitchScanPlanner.plan(listOf(
+            com.nendo.argosy.data.scanner.SwitchScanFile(java.io.File("Invalid.nutshell"), "switch", null)
+        ), emptySet())
+        assertTrue(invalid.single() is com.nendo.argosy.data.scanner.SwitchScanEntry.Skip)
         val linked = com.nendo.argosy.data.scanner.SwitchScanPlanner.plan(files, setOf(id))
         assertTrue(linked.all { it is com.nendo.argosy.data.scanner.SwitchScanEntry.Skip })
         val standalone = com.nendo.argosy.data.scanner.SwitchScanPlanner.plan(files, emptySet())

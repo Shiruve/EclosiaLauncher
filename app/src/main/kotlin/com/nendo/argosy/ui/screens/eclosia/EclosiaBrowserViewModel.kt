@@ -135,6 +135,7 @@ class EclosiaBrowserViewModel @Inject constructor(
     fun focusDock(delta: Int = 0) { _dock.value = ((_dock.value ?: 0) + delta).mod(DOCK_COUNT) }
     fun leaveDock() { _dock.value = null }
     fun openPlatform(id: Long) { location.value = BrowserLocation(platformId = id); _focus.value = 0 }
+    fun cycleSection(delta: Int) { showSection(browserSection(location.value.section.ordinal, delta)) }
     fun showSection(section: Int) { location.value = BrowserLocation(BrowserSection.entries[section]); _focus.value = 0; _dock.value = null }
     fun back(): Boolean {
         if (location.value == BrowserLocation()) return false

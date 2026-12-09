@@ -97,6 +97,7 @@ fun EclosiaBrowserScreen(
             override fun onRight(): InputResult { if (viewModel.dock.value != null) viewModel.focusDock(1) else viewModel.moveColumn(1, rows); return InputResult.HANDLED }
             override fun onUp(): InputResult { if (viewModel.dock.value != null) viewModel.leaveDock() else if (viewModel.focus.value.mod(rows) > 0) viewModel.move(-1); return InputResult.HANDLED }
             override fun onDown(): InputResult {
+                if (viewModel.dock.value != null) return InputResult.HANDLED
                 if (viewModel.focus.value.mod(rows) == rows - 1 || viewModel.focus.value + 1 >= viewModel.state.value.tiles.size) viewModel.focusDock()
                 else viewModel.move(1)
                 return InputResult.HANDLED
@@ -107,8 +108,8 @@ fun EclosiaBrowserScreen(
             }
             override fun onBack(): InputResult = if (viewModel.back()) InputResult.HANDLED else InputResult.UNHANDLED
             override fun onMenu(): InputResult { onDrawerToggle(); return InputResult.HANDLED }
-            override fun onNextSection(): InputResult { viewModel.showSection(browserSection(viewModel.state.value.section, 1)); return InputResult.HANDLED }
-            override fun onPrevSection(): InputResult { viewModel.showSection(browserSection(viewModel.state.value.section, -1)); return InputResult.HANDLED }
+            override fun onNextSection(): InputResult { viewModel.cycleSection(1); return InputResult.HANDLED }
+            override fun onPrevSection(): InputResult { viewModel.cycleSection(-1); return InputResult.HANDLED }
         }
     }
     val dispatcher = LocalInputDispatcher.current

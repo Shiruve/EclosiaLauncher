@@ -44,6 +44,7 @@ object SwitchScanPlanner {
             val file = scanned.file
             val pkg = scanned.pkg
             when {
+                pkg == null && file.extension.equals("nutshell", ignoreCase = true) -> SwitchScanEntry.Skip(file)
                 pkg == null && inAddOnFolder(file) ->
                     SwitchScanEntry.AddOn(file, null, folderCategory(file), file.parentFile?.parentFile)
                 pkg == null -> SwitchScanEntry.Game(file, scanned.folderPlatformSlug, null)
