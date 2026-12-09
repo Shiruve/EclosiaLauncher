@@ -49,15 +49,15 @@ class EclosiaBrowserRenderTest {
             MaterialTheme { EclosiaBrowserContent(EclosiaBrowserState(tiles, loading = false), 0, null,
                 openTile = {}, openDock = {}, onBack = {}, onHome = {}) }
         }
-        val first = compose.onNodeWithText("Folder 0").fetchSemanticsNode().boundsInRoot
-        val second = compose.onNodeWithText("Folder 1").fetchSemanticsNode().boundsInRoot
-        val nextColumn = compose.onNodeWithText("Folder 4").fetchSemanticsNode().boundsInRoot
+        val first = compose.onNode(hasText("Folder 0") and hasAnyAncestor(hasScrollToIndexAction())).fetchSemanticsNode().boundsInRoot
+        val second = compose.onNode(hasText("Folder 1") and hasAnyAncestor(hasScrollToIndexAction())).fetchSemanticsNode().boundsInRoot
+        val nextColumn = compose.onNode(hasText("Folder 4") and hasAnyAncestor(hasScrollToIndexAction())).fetchSemanticsNode().boundsInRoot
         org.junit.Assert.assertEquals(first.left, second.left, 1f)
         org.junit.Assert.assertTrue(second.top > first.top)
         org.junit.Assert.assertTrue(nextColumn.left > first.left)
         org.junit.Assert.assertEquals(first.top, nextColumn.top, 1f)
         compose.onNode(hasScrollToIndexAction()).performScrollToIndex(79)
-        compose.onNodeWithText("Folder 79").assertIsDisplayed()
+        compose.onNode(hasText("Folder 79") and hasAnyAncestor(hasScrollToIndexAction())).assertIsDisplayed()
     }
 
     @Test fun applicationsHaveTheirOwnDockDestination() {
