@@ -1,12 +1,10 @@
 package com.nendo.argosy.ui.screens.eclosia
 
 import androidx.activity.compose.setContent
-import androidx.compose.ui.test.onNode
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
-import androidx.compose.ui.test.onAllNodes
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText

@@ -130,8 +130,21 @@ internal fun EclosiaBrowserContent(
 ) {
     val paint = eclosiaPalette()
     val rows = state.rows
-    val grid = rememberLazyGridState()
-    LaunchedEffect(focus, state.tiles.size) { if (state.tiles.isNotEmpty()) grid.animateScrollToItem(focus.coerceAtMost(state.tiles.lastIndex)) }
+    val grids = remember { mutableMapOf<Pair<Int, Long?>, LazyGridState>() }
+    val grid = remember(state.section, state.platformId) {
+        grids.getOrPut(state.section to state.platformId) { LazyGridState() }
+    }
+    LaunchedEffect(grid, focus, state.tiles.size) {
+        if (state.tiles.isNotEmpty()) {
+            val target = focus.coerceAtMost(state.tiles.lastIndex)
+            val layout = grid.layoutInfo
+            val visible = layout.visibleItemsInfo.any {
+                it.index == target && it.offset.x >= layout.viewportStartOffset &&
+                    it.offset.x + it.size.width <= layout.viewportEndOffset
+            }
+            if (!visible) grid.animateScrollToItem(target)
+        }
+    }
     BoxWithConstraints(Modifier.fillMaxSize().background(paint.paper)) {
         EclosiaDots(Modifier.fillMaxSize())
         val compact = maxHeight < DimensionTokens.Layout.eclosiaCompactHeight.dp.scaled()

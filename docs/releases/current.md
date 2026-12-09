@@ -1,5 +1,6 @@
 # a0.0.1-05
 
+- Retour de dossier : sélection et défilement de la plateforme conservés.
 - Trois lignes par défaut, toujours configurables.
 - L1/R1 parcourt tout le dock, jusqu’aux réglages ; A ouvre la destination.
 - Fiche interactive sur l’écran de présentation, bibliothèque conservée en bas.

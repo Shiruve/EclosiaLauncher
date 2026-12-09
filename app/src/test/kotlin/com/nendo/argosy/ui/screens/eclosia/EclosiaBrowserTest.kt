@@ -99,4 +99,12 @@ class EclosiaBrowserTest {
         assertEquals("ps3", platformAssetSlug("playstation-3"))
     }
 
+    @Test fun `folder return restores identity after reordering and clamps a missing folder`() {
+        val tiles = listOf(EclosiaTile(9, "PS3"), EclosiaTile(2, "Switch"), EclosiaTile(4, "PSP"))
+        assertEquals(2, restoredPlatformFocus(4, tiles, 0))
+        assertEquals(0, restoredPlatformFocus(4, tiles.reversed(), 2))
+        assertEquals(2, restoredPlatformFocus(99, tiles, 20))
+        assertEquals(0, restoredPlatformFocus(4, emptyList(), 2))
+    }
+
 }

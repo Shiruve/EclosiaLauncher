@@ -24,7 +24,8 @@ data class EclosiaTile(
 data class EclosiaBrowserState(
     val tiles: List<EclosiaTile> = emptyList(), val platformTitle: String? = null,
     val rows: Int = com.nendo.argosy.ui.theme.generated.ComponentDefaults.Eclosia.gridRowsDefault,
-    val section: Int = 0, val loading: Boolean = true, val error: Boolean = false
+    val section: Int = 0, val loading: Boolean = true, val error: Boolean = false,
+    val platformId: Long? = null
 )
 
 internal fun browserHorizontalFocus(current: Int, delta: Int, count: Int, rows: Int): Int {
@@ -38,6 +39,10 @@ internal fun browserSection(current: Int, delta: Int): Int = (current + delta).m
 
 internal fun browserFocus(current: Int, delta: Int, count: Int): Int =
     if (count == 0) 0 else (current + delta).mod(count)
+
+internal fun restoredPlatformFocus(platformId: Long, tiles: List<EclosiaTile>, fallback: Int): Int =
+    tiles.indexOfFirst { it.id == platformId }.takeIf { it >= 0 }
+        ?: fallback.coerceIn(0, (tiles.size - 1).coerceAtLeast(0))
 
 @HiltViewModel
 class EclosiaBrowserViewModel @Inject constructor(
@@ -61,6 +66,8 @@ class EclosiaBrowserViewModel @Inject constructor(
     }
 
     private val location = MutableStateFlow(BrowserLocation())
+    private var parentFocus = 0
+    private var returningPlatformId: Long? = null
     private val _focus = MutableStateFlow(0)
     val focus = _focus.asStateFlow()
     private val _dock = MutableStateFlow<Int?>(null)
@@ -115,7 +122,7 @@ class EclosiaBrowserViewModel @Inject constructor(
                         a?.logoPath, game = true, installed = g.isDownloaded || g.playableInPeanuts || g.packageName != null, remote = g.rommId != null, iconPackageName = g.packageName)
                 }
         }
-        EclosiaBrowserState(tiles, platform?.name, rows = appsConfig.second, section = loc.section.ordinal, loading = false)
+        EclosiaBrowserState(tiles, platform?.name, rows = appsConfig.second, section = loc.section.ordinal, loading = false, platformId = loc.platformId)
     }.flowOn(Dispatchers.Default)
         .catch { emit(EclosiaBrowserState(loading = false, error = true)) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), EclosiaBrowserState())
@@ -124,26 +131,50 @@ class EclosiaBrowserViewModel @Inject constructor(
         sync.initializeRomM(viewModelScope, onSyncComplete = {}, onFavoritesRefreshed = {})
         viewModelScope.launch { preferences.applyEclosiaAppearance(ColorTokens.Domain.Eclosia.purple.toArgb()) }
         viewModelScope.launch {
-            state.collect { _focus.value = _focus.value.coerceIn(0, (it.tiles.size - 1).coerceAtLeast(0)) }
+            state.collect { browser ->
+                val returning = returningPlatformId
+                if (returning != null) {
+                    if (browser.platformId == null && browser.section == BrowserSection.PLATFORMS.ordinal && !browser.loading && !browser.error) {
+                        _focus.value = restoredPlatformFocus(returning, browser.tiles, parentFocus)
+                        if (browser.tiles.any { it.id == returning }) returningPlatformId = null
+                    }
+                } else {
+                    _focus.value = _focus.value.coerceIn(0, (browser.tiles.size - 1).coerceAtLeast(0))
+                }
+            }
         }
     }
     fun refreshNativeBuilds() { viewModelScope.launch { peanuts.refresh() } }
-    fun select(index: Int) { _dock.value = null; _focus.value = index }
-    fun move(delta: Int) { _dock.value = null; _focus.value = browserFocus(_focus.value, delta, state.value.tiles.size) }
+    fun select(index: Int) { returningPlatformId = null; _dock.value = null; _focus.value = index }
+    fun move(delta: Int) { returningPlatformId = null; _dock.value = null; _focus.value = browserFocus(_focus.value, delta, state.value.tiles.size) }
     fun moveColumn(delta: Int, rows: Int) {
+        returningPlatformId = null
         _dock.value = null
         _focus.value = browserHorizontalFocus(_focus.value, delta, state.value.tiles.size, rows)
     }
-    fun focusDock(delta: Int = 0) { _dock.value = ((_dock.value ?: 0) + delta).mod(DOCK_COUNT) }
+    fun focusDock(delta: Int = 0) { returningPlatformId = null; _dock.value = ((_dock.value ?: 0) + delta).mod(DOCK_COUNT) }
     fun leaveDock() { _dock.value = null }
-    fun openPlatform(id: Long) { location.value = BrowserLocation(platformId = id); _focus.value = 0 }
+    fun openPlatform(id: Long) {
+        returningPlatformId = null
+        parentFocus = state.value.tiles.indexOfFirst { it.id == id }.coerceAtLeast(0)
+        location.value = BrowserLocation(platformId = id)
+        _focus.value = 0
+        _dock.value = null
+    }
     fun cycleSection(delta: Int) {
         val next = browserSection(_dock.value ?: location.value.section.ordinal, delta)
         if (next < BrowserSection.entries.size) showSection(next)
         _dock.value = next
     }
-    fun showSection(section: Int) { location.value = BrowserLocation(BrowserSection.entries[section]); _focus.value = 0; _dock.value = null }
+    fun showSection(section: Int) { returningPlatformId = null; location.value = BrowserLocation(BrowserSection.entries[section]); _focus.value = 0; _dock.value = null }
     fun back(): Boolean {
+        val platformId = location.value.platformId
+        if (platformId != null) {
+            returningPlatformId = platformId
+            location.value = BrowserLocation()
+            _dock.value = null
+            return true
+        }
         if (location.value == BrowserLocation()) return false
         showSection(0)
         return true
