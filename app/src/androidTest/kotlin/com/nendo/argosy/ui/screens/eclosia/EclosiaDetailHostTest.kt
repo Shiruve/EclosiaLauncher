@@ -154,7 +154,9 @@ class EclosiaDetailHostTest {
             val model = requireNotNull(browser)
             compose.onNodeWithContentDescription("QA Platform Two").performClick()
             compose.waitUntil(10_000) { model.state.value.platformId == 999992L }
-            compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+            compose.waitForIdle()
+            compose.onNodeWithContentDescription("QA Folder Game 999992").assertIsDisplayed()
+            compose.runOnIdle { compose.activity.onBackPressedDispatcher.onBackPressed() }
             compose.waitUntil(10_000) {
                 model.state.value.platformId == null &&
                     model.state.value.tiles.getOrNull(model.focus.value)?.id == 999992L
