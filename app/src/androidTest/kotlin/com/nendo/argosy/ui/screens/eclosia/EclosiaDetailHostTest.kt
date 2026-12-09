@@ -127,7 +127,7 @@ class EclosiaDetailHostTest {
                 ))
             }
         }
-        lateinit var browser: EclosiaBrowserViewModel
+        var browser: EclosiaBrowserViewModel? = null
         val dispatcher = com.nendo.argosy.ui.input.InputDispatcher()
         dispatcher.setCurrentRoute(com.nendo.argosy.ui.navigation.Screen.ROUTE_HOME)
         try {
@@ -138,22 +138,24 @@ class EclosiaDetailHostTest {
                             com.nendo.argosy.ui.input.LocalInputDispatcher provides dispatcher,
                             com.nendo.argosy.ui.input.LocalModalPresence provides dispatcher
                         ) {
-                            browser = androidx.hilt.navigation.compose.hiltViewModel()
+                            val model: EclosiaBrowserViewModel = androidx.hilt.navigation.compose.hiltViewModel()
+                            browser = model
                             EclosiaBrowserScreen(
                                 onGameSelect = {}, onSearch = {}, onDownloads = {},
-                                onSettings = {}, onDrawerToggle = {}, viewModel = browser
+                                onSettings = {}, onDrawerToggle = {}, viewModel = model
                             )
                         }
                     }
                 }
             }
-            compose.waitUntil(30_000) { browser.state.value.tiles.any { it.id == 999992L } }
+            compose.waitUntil(30_000) { browser?.state?.value?.tiles?.any { it.id == 999992L } == true }
+            val model = requireNotNull(browser)
             compose.onNodeWithContentDescription("QA Platform Two").performClick()
-            compose.waitUntil(10_000) { browser.state.value.platformId == 999992L }
+            compose.waitUntil(10_000) { model.state.value.platformId == 999992L }
             compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
             compose.waitUntil(10_000) {
-                browser.state.value.platformId == null &&
-                    browser.state.value.tiles.getOrNull(browser.focus.value)?.id == 999992L
+                model.state.value.platformId == null &&
+                    model.state.value.tiles.getOrNull(model.focus.value)?.id == 999992L
             }
             compose.onNodeWithContentDescription("QA Platform Two").assertIsDisplayed()
         } finally {
