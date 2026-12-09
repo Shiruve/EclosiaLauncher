@@ -882,6 +882,7 @@ private fun routeInterfaceConfirm(vm: SettingsViewModel, state: SettingsUiState)
             vm.requestEnumPicker(InterfaceItem.NoticeCorner.key)
             return InputResult.handled(SoundType.OPEN_MODAL)
         }
+        InterfaceItem.EclosiaRows -> return InputResult.HANDLED
         InterfaceItem.ReducedMotion -> vm.setReduceAnimations(!state.display.reduceAnimations)
         InterfaceItem.CompactFooter -> vm.setCompactFooter(!state.display.compactFooter)
         InterfaceItem.HideSystemNavigationBar ->

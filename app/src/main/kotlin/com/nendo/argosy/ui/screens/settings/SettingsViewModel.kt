@@ -1261,6 +1261,7 @@ class SettingsViewModel @Inject constructor(
 
     fun setReduceAnimations(enabled: Boolean) = displayDelegate.setReduceAnimations(viewModelScope, enabled)
 
+    fun adjustEclosiaGridRows(delta: Int) = displayDelegate.adjustEclosiaGridRows(viewModelScope, delta)
     fun adjustUiScale(delta: Int) = routeAdjustUiScale(this, delta)
 
     fun adjustGripReservePercent(delta: Int) = routeAdjustGripReservePercent(this, delta)

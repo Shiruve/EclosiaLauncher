@@ -51,6 +51,7 @@ data class DisplayPreferences(
     val bodyFontName: String? = null,
     val displayFontScale: Int = 100,
     val bodyFontScale: Int = 100,
+    val eclosiaGridRows: Int = com.nendo.argosy.ui.theme.generated.ComponentDefaults.Eclosia.gridRowsDefault,
     val gridDensity: GridDensity = GridDensity.NORMAL,
     val libraryLayout: LibraryLayout = LibraryLayout.GRID,
     val libraryListStyle: LibraryListStyle = LibraryListStyle.RELAXED,
@@ -182,6 +183,7 @@ class DisplayPreferencesRepository @Inject constructor(
         val FONT_BODY_NAME = stringPreferencesKey("font_body_name")
         val FONT_DISPLAY_SCALE = intPreferencesKey("font_display_scale")
         val FONT_BODY_SCALE = intPreferencesKey("font_body_scale")
+        val ECLOSIA_GRID_ROWS = intPreferencesKey("eclosia_grid_rows")
         val UI_DENSITY = stringPreferencesKey("ui_density")
         val LIBRARY_LAYOUT = stringPreferencesKey("library_layout")
         val LIBRARY_LIST_STYLE = stringPreferencesKey("library_list_style")
@@ -262,7 +264,7 @@ class DisplayPreferencesRepository @Inject constructor(
         val GAMES_DISPLAY_TARGET = stringPreferencesKey("games_display_target")
         val APPS_DISPLAY_TARGET = stringPreferencesKey("apps_display_target")
         val DUAL_SCREEN_INPUT_FOCUS = stringPreferencesKey("dual_screen_input_focus")
-        val ECLOSIA_THOR_SETS = stringSetPreferencesKey("eclosia_thor_sets_v3")
+        val ECLOSIA_THOR_SETS = stringSetPreferencesKey("eclosia_thor_sets_v4")
         val SCREEN_LAYOUTS = stringPreferencesKey("screen_layouts")
         val SCREEN_LAYOUTS_UNREADABLE = stringPreferencesKey("screen_layouts_unreadable")
         val INSTALLED_ONLY_HOME = booleanPreferencesKey("installed_only_home")
@@ -302,6 +304,7 @@ class DisplayPreferencesRepository @Inject constructor(
             bodyFontName = prefs[Keys.FONT_BODY_NAME],
             displayFontScale = prefs[Keys.FONT_DISPLAY_SCALE] ?: 100,
             bodyFontScale = prefs[Keys.FONT_BODY_SCALE] ?: 100,
+            eclosiaGridRows = (prefs[Keys.ECLOSIA_GRID_ROWS] ?: ComponentDefaults.Eclosia.gridRowsDefault).coerceIn(ComponentDefaults.Eclosia.gridRowsMin, ComponentDefaults.Eclosia.gridRowsMax),
             gridDensity = GridDensity.fromString(prefs[Keys.UI_DENSITY]),
             libraryLayout = LibraryLayout.fromString(prefs[Keys.LIBRARY_LAYOUT]),
             libraryListStyle = LibraryListStyle.fromString(prefs[Keys.LIBRARY_LIST_STYLE]),
@@ -415,10 +418,10 @@ class DisplayPreferencesRepository @Inject constructor(
 
     suspend fun applyEclosiaAppearance(primary: Int) {
         dataStore.edit { prefs ->
-            if ((prefs[Keys.ECLOSIA_APPEARANCE_VERSION] ?: 0) < 2) {
-                prefs[Keys.THEME_MODE] = ThemeMode.LIGHT.name
+            if ((prefs[Keys.ECLOSIA_APPEARANCE_VERSION] ?: 0) < 4) {
+                prefs[Keys.THEME_MODE] = ThemeMode.DARK.name
                 prefs[Keys.PRIMARY_COLOR] = primary
-                prefs[Keys.ECLOSIA_APPEARANCE_VERSION] = 2
+                prefs[Keys.ECLOSIA_APPEARANCE_VERSION] = 4
             }
         }
     }
@@ -541,6 +544,10 @@ class DisplayPreferencesRepository @Inject constructor(
             FontSlot.BODY -> Keys.FONT_BODY_SCALE
         }
         dataStore.edit { it[key] = scale.coerceIn(50, 150) }
+    }
+
+    suspend fun setEclosiaGridRows(rows: Int) {
+        dataStore.edit { it[Keys.ECLOSIA_GRID_ROWS] = rows.coerceIn(ComponentDefaults.Eclosia.gridRowsMin, ComponentDefaults.Eclosia.gridRowsMax) }
     }
 
     suspend fun setGridDensity(density: GridDensity) {

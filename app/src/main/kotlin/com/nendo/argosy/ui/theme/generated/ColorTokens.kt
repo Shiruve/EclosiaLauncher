@@ -60,6 +60,13 @@ object ColorTokens {
     object Domain {
         object Eclosia {
             val purple = Color(0xFF7756D8)
+            val background = Color(0xFF030306)
+            val surface = Color(0xFF18181D)
+            val ink = Color(0xFFF6F1FF)
+            val muted = Color(0xFFBEB3CB)
+            val dots = Color(0xFF242130)
+            val focus = Color(0xFFE092FF)
+            val selectedSurface = Color(0xFF3B284B)
         }
         object FrostedSurface {
             val dark = Color(0xFF1C1E26)

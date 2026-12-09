@@ -64,6 +64,7 @@ internal sealed class InterfaceItem(
     ) : InterfaceItem(key, section, visibleWhen), SearchableSetting
 
     data object Language : Row("language", SECTION_GENERAL, R.string.settings_main_language_title)
+    data object EclosiaRows : Row("eclosiaRows", SECTION_GENERAL, R.string.eclosia_grid_rows_title)
     data object UiScale : Row("uiScale", SECTION_GENERAL, R.string.settings_interface_ui_scale_title)
     data object ReducedMotion :
         Row("reducedMotion", SECTION_GENERAL, R.string.settings_interface_reduced_motion)
@@ -147,7 +148,7 @@ internal sealed class InterfaceItem(
         val ALL: List<InterfaceItem>
             get() = listOf(
                 Header("generalHeader", SECTION_GENERAL, R.string.settings_interface_section_general),
-                Language, ReducedMotion, UiScale, CompactFooter, HideSystemNavigationBar, HideSystemStatusBar,
+                Language, ReducedMotion, EclosiaRows, UiScale, CompactFooter, HideSystemNavigationBar, HideSystemStatusBar,
                 ControllerGrip, ScreenOrientation,
                 Header("screensHeader", SECTION_SCREENS, R.string.settings_interface_section_screens),
                 HomeScreen, LibraryView, BoxArt, Presentation, LockScreenArt,
@@ -281,6 +282,15 @@ fun InterfaceSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                     },
                     onSelect = { index -> viewModel.setAppLanguage(AppLanguage.entries[index].tag) },
                     pickerRequestToken = pickerToken(item)
+                )
+
+                is InterfaceItem.EclosiaRows -> SliderPreference(
+                    title = stringResource(item.labelRes),
+                    value = display.eclosiaGridRows,
+                    minValue = com.nendo.argosy.ui.theme.generated.ComponentDefaults.Eclosia.gridRowsMin,
+                    maxValue = com.nendo.argosy.ui.theme.generated.ComponentDefaults.Eclosia.gridRowsMax,
+                    isFocused = isFocused(item),
+                    onAdjust = { viewModel.adjustEclosiaGridRows(it) }
                 )
 
                 is InterfaceItem.UiScale -> SliderPreference(

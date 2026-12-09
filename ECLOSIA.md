@@ -15,6 +15,20 @@ Le code Kotlin conserve le namespace amont ; l’application installée utilise
 - Stockage et sauvegardes Peanuts Native avec RomM.
 - Double écran adapté à la console de l’utilisateur.
 
+## Changements de a0.0.1-04
+
+L'accueil reprend le fond sombre, le pointillé et les icônes du thème Shiru
+sans leur ajouter de cadre ou de masque. La sélection utilise quatre coins lumineux.
+Le hero garde son cadrage complet et son logo est superposé au centre.
+Le nombre de lignes est persistant et configurable de 2 à 6 dans Réglages > Interface.
+Le changement s'applique à toutes les sections Eclosia, y compris Applications (L1/R1).
+
+L'activation initiale des deux écrans lance désormais le compagnon après lecture
+des préférences. Un ancien refus est réessayé une seule fois lors de cette mise
+à jour, hors session de jeu. L'activité utilise son contexte pour identifier
+son écran avant l'attachement de la fenêtre. Le profil Thor est réappliqué une fois.
+Ne pas assimiler les tests émulés à une validation du firmware de la console personnelle.
+
 ## Changements de a0.0.1-03
 
 Grille horizontale de quatre rangées. L1/R1 parcourt Plateformes, Tous les jeux,

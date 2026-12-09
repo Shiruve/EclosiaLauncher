@@ -120,6 +120,12 @@ class SessionStateStore(context: Context) {
         }
     }
 
+    fun claimEclosiaDisplayRecovery(): Boolean {
+        val key = "eclosia_display_recovery_version"
+        if (prefs.getInt(key, 0) >= 4) return false
+        return prefs.edit().putInt(key, 4).commit()
+    }
+
     fun setDualScreenEnabled(enabled: Boolean) {
         prefs.edit().putBoolean(KEY_DUAL_SCREEN_ENABLED, enabled).commit()
     }

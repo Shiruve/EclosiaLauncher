@@ -931,9 +931,7 @@ class SecondaryHomeActivity :
      * and drop to single-screen instead. Returns true when the activity has been finished.
      */
     private fun releaseUnsupportedDisplay(): Boolean {
-        val ownDisplayId = try {
-            window.decorView.display?.displayId ?: windowManager.defaultDisplay.displayId
-        } catch (_: Exception) { return false }
+        val ownDisplayId = hostDisplayId()
         if (ownDisplayId != android.view.Display.DEFAULT_DISPLAY) return false
 
         if (DualScreenManagerHolder.instance?.companionTargetVanished() == true) {

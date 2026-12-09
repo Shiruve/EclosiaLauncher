@@ -453,6 +453,14 @@ class DisplaySettingsDelegate @Inject constructor(
         }
     }
 
+    fun adjustEclosiaGridRows(scope: CoroutineScope, delta: Int) {
+        val rows = (_state.value.eclosiaGridRows + delta).coerceIn(ComponentDefaults.Eclosia.gridRowsMin, ComponentDefaults.Eclosia.gridRowsMax)
+        scope.launch {
+            preferencesRepository.setEclosiaGridRows(rows)
+            _state.update { it.copy(eclosiaGridRows = rows) }
+        }
+    }
+
     fun adjustUiScale(scope: CoroutineScope, delta: Int) {
         val current = _state.value.uiScale
         val newValue = (current + delta).coerceIn(50, 150)

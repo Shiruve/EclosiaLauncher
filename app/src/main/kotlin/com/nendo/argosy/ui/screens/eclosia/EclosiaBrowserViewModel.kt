@@ -23,6 +23,7 @@ data class EclosiaTile(
 )
 data class EclosiaBrowserState(
     val tiles: List<EclosiaTile> = emptyList(), val platformTitle: String? = null,
+    val rows: Int = com.nendo.argosy.ui.theme.generated.ComponentDefaults.Eclosia.gridRowsDefault,
     val section: Int = 0, val loading: Boolean = true, val error: Boolean = false
 )
 
@@ -71,7 +72,7 @@ class EclosiaBrowserViewModel @Inject constructor(
     private val visibleApps = combine(installedApps, preferencesRepository.preferences) { installed, prefs ->
         com.nendo.argosy.data.repository.AppListFilter.ordered(installed.filter {
             com.nendo.argosy.data.repository.AppListFilter.isShown(it, prefs.hiddenApps, prefs.visibleSystemApps, false)
-        }, prefs.appOrder)
+        }, prefs.appOrder) to prefs.eclosiaGridRows
     }
     private val _launches = MutableSharedFlow<Pair<android.content.Intent, android.os.Bundle?>>()
     val launches = _launches.asSharedFlow()
@@ -88,7 +89,8 @@ class EclosiaBrowserViewModel @Inject constructor(
             _launches.emit(intent to options)
         }
     }
-    val state = combine(platforms.observeVisiblePlatforms(), games.observeAllList(), images.gameArt, location, visibleApps) { ps, gs, art, loc, installed ->
+    val state = combine(platforms.observeVisiblePlatforms(), games.observeAllList(), images.gameArt, location, visibleApps) { ps, gs, art, loc, appsConfig ->
+        val installed = appsConfig.first
         val visibleIds = ps.map { it.id }.toSet()
         val visible = gs.filter { !it.isHidden && it.platformId in visibleIds }
         val counts = visible.groupingBy { it.platformId }.eachCount()
@@ -113,7 +115,7 @@ class EclosiaBrowserViewModel @Inject constructor(
                         a?.logoPath, game = true, installed = g.isDownloaded || g.playableInPeanuts || g.packageName != null, remote = g.rommId != null, iconPackageName = g.packageName)
                 }
         }
-        EclosiaBrowserState(tiles, platform?.name, loc.section.ordinal, loading = false)
+        EclosiaBrowserState(tiles, platform?.name, rows = appsConfig.second, section = loc.section.ordinal, loading = false)
     }.flowOn(Dispatchers.Default)
         .catch { emit(EclosiaBrowserState(loading = false, error = true)) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), EclosiaBrowserState())

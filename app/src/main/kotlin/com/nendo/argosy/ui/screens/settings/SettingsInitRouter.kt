@@ -612,6 +612,7 @@ internal fun routeLoadSettings(vm: SettingsViewModel) {
             bodyFontName = prefs.bodyFontName,
             displayFontScale = prefs.displayFontScale,
             bodyFontScale = prefs.bodyFontScale,
+            eclosiaGridRows = prefs.eclosiaGridRows,
             gridDensity = prefs.gridDensity,
             libraryLayout = prefs.libraryLayout,
             libraryListStyle = prefs.libraryListStyle,

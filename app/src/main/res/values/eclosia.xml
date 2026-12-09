@@ -16,4 +16,5 @@
     <string name="eclosia_library">YOUR LIBRARY</string>
     <string name="eclosia_stage_hint">Choose a platform. Find your next adventure.</string>
     <string name="eclosia_not_installed">Not installed</string>
+    <string name="eclosia_grid_rows_title">Grid rows</string>
 </resources>

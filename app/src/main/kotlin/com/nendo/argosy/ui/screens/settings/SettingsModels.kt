@@ -281,6 +281,7 @@ data class DisplayState(
     val bodyFontName: String? = null,
     val displayFontScale: Int = 100,
     val bodyFontScale: Int = 100,
+    val eclosiaGridRows: Int = com.nendo.argosy.ui.theme.generated.ComponentDefaults.Eclosia.gridRowsDefault,
     val gridDensity: GridDensity = GridDensity.NORMAL,
     val libraryLayout: com.nendo.argosy.data.preferences.LibraryLayout =
         com.nendo.argosy.data.preferences.LibraryLayout.GRID,

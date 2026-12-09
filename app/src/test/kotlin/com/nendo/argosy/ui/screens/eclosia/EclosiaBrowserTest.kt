@@ -69,4 +69,9 @@ class EclosiaBrowserTest {
         val standalone = com.nendo.argosy.data.scanner.SwitchScanPlanner.plan(files, emptySet())
         assertEquals(1, standalone.count { it is com.nendo.argosy.data.scanner.SwitchScanEntry.Game })
     }
+    @Test fun `controller columns follow a three row configuration`() {
+        assertEquals(5, browserHorizontalFocus(2, 1, 8, 3))
+        assertEquals(7, browserHorizontalFocus(5, 1, 8, 3))
+        assertEquals(0, browserHorizontalFocus(6, 1, 8, 3))
+    }
 }

@@ -157,6 +157,7 @@ class UserPreferencesRepository @Inject constructor(
             stageDownloadsInternally = storage.stageDownloadsInternally,
             folderNameFromRom = storage.folderNameFromRom,
             platformFoldersFromServer = storage.platformFoldersFromServer,
+            eclosiaGridRows = display.eclosiaGridRows,
             gridDensity = display.gridDensity,
             libraryLayout = display.libraryLayout,
             libraryListStyle = display.libraryListStyle,
@@ -356,6 +357,7 @@ class UserPreferencesRepository @Inject constructor(
     suspend fun setBackdropDriftAngle(angle: Float) = displayPrefs.setBackdropDriftAngle(angle)
     suspend fun setCustomFont(slot: FontSlot, path: String?, name: String?) = displayPrefs.setCustomFont(slot, path, name)
     suspend fun setFontScale(slot: FontSlot, scale: Int) = displayPrefs.setFontScale(slot, scale)
+    suspend fun setEclosiaGridRows(rows: Int) = displayPrefs.setEclosiaGridRows(rows)
     suspend fun setGridDensity(density: GridDensity) = displayPrefs.setGridDensity(density)
     suspend fun setLibraryLayout(layout: LibraryLayout) = displayPrefs.setLibraryLayout(layout)
 
@@ -998,6 +1000,7 @@ data class UserPreferences(
     val stageDownloadsInternally: Boolean = true,
     val folderNameFromRom: Boolean = false,
     val platformFoldersFromServer: Boolean = false,
+    val eclosiaGridRows: Int = com.nendo.argosy.ui.theme.generated.ComponentDefaults.Eclosia.gridRowsDefault,
     val gridDensity: GridDensity = GridDensity.NORMAL,
     val libraryLayout: LibraryLayout = LibraryLayout.GRID,
     val libraryListStyle: LibraryListStyle = LibraryListStyle.RELAXED,

@@ -525,13 +525,20 @@ class DualScreenManager(
     }
 
     fun applyDualScreenEnabled(enabled: Boolean, isToggle: Boolean) {
+        val recover = enabled && displayAffinityHelper.hasPhysicalSecondaryDisplay && !sessionStateStore.hasActiveSession() &&
+            sessionStateStore.claimEclosiaDisplayRecovery()
+        if (recover) Log.i(TAG, "Re-probing companion after Eclosia display upgrade")
+        if (isToggle || recover) {
+            if (enabled) {
+                clearForeignAppOnSecondary("dual screen enabled")
+                reprobeSecondaryDisplay()
+            }
+        }
         setSecondaryHomeComponentEnabled(enabled && displayAffinityHelper.secondaryDisplayUsable)
-        if (!isToggle) return
         if (enabled) {
-            clearForeignAppOnSecondary("dual screen enabled")
-            reprobeSecondaryDisplay()
+            applyStoredScreenLayout()
             ensureCompanionLaunched()
-        } else {
+        } else if (isToggle) {
             teardownCompanion()
         }
     }
