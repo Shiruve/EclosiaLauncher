@@ -1,13 +1,9 @@
 package com.nendo.argosy.ui.screens.eclosia
 
 import androidx.activity.compose.setContent
-import androidx.compose.ui.test.hasSetTextAction
-import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.performTextInput
-import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.*
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import androidx.compose.ui.test.onNodeWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.nendo.argosy.ArgosyActivity
 import com.nendo.argosy.DualScreenManagerHolder
@@ -22,6 +18,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.After
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -29,6 +26,15 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class EclosiaDetailHostTest {
     @get:Rule val compose = createAndroidComposeRule<ArgosyActivity>()
+
+    @After fun restoreScenarioLaunchIntent() {
+        val activity = compose.activity
+        compose.runOnUiThread {
+            activity.intent = android.content.Intent.makeMainActivity(
+                android.content.ComponentName(activity, ArgosyActivity::class.java)
+            )
+        }
+    }
 
     @Test fun detailLoadsInIndependentNavigationAndBackReleasesInput() {
         compose.waitUntil(30_000) { DualScreenManagerHolder.instance != null }
@@ -55,6 +61,10 @@ class EclosiaDetailHostTest {
                     .fetchSemanticsNodes().isNotEmpty()
             }
             compose.onNodeWithText("Eclosia Detail QA").assertIsDisplayed()
+            val context = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().targetContext
+            java.io.File(context.getExternalFilesDir("qa"), "detail.png").outputStream().use {
+                compose.onRoot().captureToImage().asAndroidBitmap().compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
+            }
             compose.runOnIdle {
                 assertNotNull(manager.eclosiaDetailInput)
                 manager.eclosiaDetailInput?.invoke(GamepadInput(GamepadEvent.Back))
@@ -96,6 +106,59 @@ class EclosiaDetailHostTest {
         compose.onNodeWithText(field).performScrollTo().performClick()
         compose.onNodeWithText(context.getString(com.nendo.argosy.R.string.settings_metadata_igdb_editor_clear)).performClick()
         compose.waitUntil(10_000) { settings.uiState.value.metadataProviders.screenScraperFields.isEmpty() }
+    }
+
+    @Test fun leavingAPlatformFolderRestoresThatPlatform() {
+        compose.waitUntil(30_000) { DualScreenManagerHolder.instance != null }
+        val manager = requireNotNull(DualScreenManagerHolder.instance)
+        val platforms = listOf(
+            PlatformEntity(999991, "gba", name = "QA Platform One", shortName = "QA One", romExtensions = "gba", sortOrder = 1000),
+            PlatformEntity(999992, "psp", name = "QA Platform Two", shortName = "QA Two", romExtensions = "iso", sortOrder = 1001)
+        )
+        val gameIds = runBlocking(Dispatchers.IO) {
+            platforms.map { platform ->
+                val previous = manager.platformRepository.getById(platform.id)
+                require(previous == null || previous.name == platform.name)
+                manager.platformRepository.insert(platform)
+                manager.gameRepository.insert(GameEntity(
+                    platformId = platform.id, platformSlug = platform.slug,
+                    title = "QA Folder Game ${platform.id}", sortTitle = "QA Folder Game ${platform.id}",
+                    localPath = null, rommId = null, igdbId = null, source = GameSource.LOCAL_ONLY
+                ))
+            }
+        }
+        lateinit var browser: EclosiaBrowserViewModel
+        val dispatcher = com.nendo.argosy.ui.input.InputDispatcher()
+        dispatcher.setCurrentRoute(com.nendo.argosy.ui.navigation.Screen.ROUTE_HOME)
+        try {
+            compose.runOnUiThread {
+                compose.activity.setContent {
+                    ALauncherTheme {
+                        androidx.compose.runtime.CompositionLocalProvider(
+                            com.nendo.argosy.ui.input.LocalInputDispatcher provides dispatcher,
+                            com.nendo.argosy.ui.input.LocalModalPresence provides dispatcher
+                        ) {
+                            browser = androidx.hilt.navigation.compose.hiltViewModel()
+                            EclosiaBrowserScreen(
+                                onGameSelect = {}, onSearch = {}, onDownloads = {},
+                                onSettings = {}, onDrawerToggle = {}, viewModel = browser
+                            )
+                        }
+                    }
+                }
+            }
+            compose.waitUntil(30_000) { browser.state.value.tiles.any { it.id == 999992L } }
+            compose.onNodeWithContentDescription("QA Platform Two").performClick()
+            compose.waitUntil(10_000) { browser.state.value.platformId == 999992L }
+            compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+            compose.waitUntil(10_000) {
+                browser.state.value.platformId == null &&
+                    browser.state.value.tiles.getOrNull(browser.focus.value)?.id == 999992L
+            }
+            compose.onNodeWithContentDescription("QA Platform Two").assertIsDisplayed()
+        } finally {
+            runBlocking(Dispatchers.IO) { gameIds.forEach { manager.gameRepository.delete(it) } }
+        }
     }
 
 }
