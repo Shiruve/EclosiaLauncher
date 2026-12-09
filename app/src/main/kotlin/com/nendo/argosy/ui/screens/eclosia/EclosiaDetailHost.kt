@@ -57,7 +57,10 @@ fun EclosiaDetailHost(gameId: Long) {
             if (manager.eclosiaDetailInput === routeInput) manager.eclosiaDetailInput = null
         }
     }
-    BackHandler { closeOrBack() }
+    BackHandler {
+        val result = dispatcher.dispatch(com.nendo.argosy.ui.input.GamepadInput(GamepadEvent.Back))
+        if (!result.handled) closeOrBack()
+    }
     CompositionLocalProvider(
         com.nendo.argosy.ui.input.LocalABIconsSwapped provides uiState.abIconsSwapped,
         com.nendo.argosy.ui.input.LocalXYIconsSwapped provides uiState.xyIconsSwapped,
