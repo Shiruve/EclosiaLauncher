@@ -112,18 +112,20 @@ class EclosiaDetailHostTest {
         compose.waitUntil(30_000) { DualScreenManagerHolder.instance != null }
         val manager = requireNotNull(DualScreenManagerHolder.instance)
         val platforms = listOf(
-            PlatformEntity(999991, "gba", name = "QA Platform One", shortName = "QA One", romExtensions = "gba", sortOrder = 1000),
-            PlatformEntity(999992, "psp", name = "QA Platform Two", shortName = "QA Two", romExtensions = "iso", sortOrder = 1001)
+            PlatformEntity(999991, "gba", name = "QA Platform One", shortName = "QA One", romExtensions = "gba", sortOrder = 1000, gameCount = 1),
+            PlatformEntity(999992, "psp", name = "QA Platform Two", shortName = "QA Two", romExtensions = "iso", sortOrder = 1001, gameCount = 1)
         )
+        val fixtureDirectory = java.io.File(compose.activity.filesDir, "qa-folder-roms").apply { mkdirs() }
         val gameIds = runBlocking(Dispatchers.IO) {
             platforms.map { platform ->
                 val previous = manager.platformRepository.getById(platform.id)
                 require(previous == null || previous.name == platform.name)
                 manager.platformRepository.insert(platform)
+                val rom = java.io.File(fixtureDirectory, "${platform.id}.rom").apply { writeBytes(byteArrayOf(0)) }
                 manager.gameRepository.insert(GameEntity(
                     platformId = platform.id, platformSlug = platform.slug,
                     title = "QA Folder Game ${platform.id}", sortTitle = "QA Folder Game ${platform.id}",
-                    localPath = null, rommId = null, igdbId = null, source = GameSource.LOCAL_ONLY
+                    localPath = rom.absolutePath, rommId = null, igdbId = null, source = GameSource.LOCAL_ONLY
                 ))
             }
         }
@@ -160,6 +162,8 @@ class EclosiaDetailHostTest {
             compose.onNodeWithContentDescription("QA Platform Two").assertIsDisplayed()
         } finally {
             runBlocking(Dispatchers.IO) { gameIds.forEach { manager.gameRepository.delete(it) } }
+            fixtureDirectory.listFiles()?.forEach { it.delete() }
+            fixtureDirectory.delete()
         }
     }
 
