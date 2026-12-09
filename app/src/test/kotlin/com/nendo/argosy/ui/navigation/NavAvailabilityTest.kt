@@ -13,6 +13,9 @@ class NavAvailabilityTest {
         assertTrue(eclosiaBrowserOwnsDock(Screen.Home.route))
         assertTrue(eclosiaBrowserOwnsDock(Screen.Library.route))
         assertTrue(eclosiaBrowserOwnsDock(Screen.Library.createRoute(platformId = 12)))
+        assertTrue(eclosiaBrowserOwnsDock(Screen.Library.route, source = "{source}", filters = "{filters}"))
+        assertTrue(eclosiaBrowserOwnsDock(Screen.Library.route, source = "ALL"))
+        assertTrue(eclosiaBrowserOwnsDock(Screen.Library.route, source = "", filters = ""))
     }
 
     @Test
