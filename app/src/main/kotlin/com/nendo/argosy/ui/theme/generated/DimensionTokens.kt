@@ -58,7 +58,7 @@ object DimensionTokens {
         const val eclosiaStage = 190
         const val eclosiaDotPitch = 14
         const val eclosiaDotRadius = 1
-        const val eclosiaColumns = 4
+        const val eclosiaRows = 4
         const val eclosiaDock = 52
         const val eclosiaCompactHeight = 560
         const val eclosiaFocusBorder = 3

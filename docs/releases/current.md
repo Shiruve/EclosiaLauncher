@@ -1,19 +1,12 @@
-# a0.0.1-02
+# a0.0.1-03
 
-Nouvel accueil Eclosia inspiré de Cocoon, avec des illustrations du thème Shiru.
+- Grille de quatre rangees avec defilement horizontal et navigation manette adaptee.
+- Onglet Applications dans l'accueil, accessible au dock et avec L1 / R1.
+- Detection automatique des jeux Android declares par leurs applications, sans attente reseau.
+- Profil AYN Thor : navigation sur le petit ecran, hero et logo sur le grand ecran. Migration unique ; les reglages ulterieurs restent possibles.
+- Retrait du cartouche redondant portant le nom de la selection.
+- Reconnaissance des entrees Peanuts Native .nutshell et des builds .nup dans le dossier Switch ou le chemin de builds configurable.
+- Rapprochement des raccourcis avec le jeu existant par identifiant de titre ; rafraichissement au retour sur l'accueil.
+- Les marqueurs installes prennent aussi en compte les builds natifs et les jeux Android.
 
-- Dossiers par plateformes, icônes arrondies, fond clair pointillé et sélection violette.
-- Dock : plateformes, tous les jeux, favoris, téléchargements, recherche et réglages.
-- Bibliothèque locale et RomM réunie ; un clic ouvre la fiche du jeu.
-- Bandeau illustré intégré sur écran unique ou publié sur l’écran compagnon.
-- Navigation tactile et manette ; L/R change de collection, Bas depuis la dernière rangée atteint le dock.
-- Logo : tulipe blanche vectorielle sur violet avec pointillé.
-- Palette claire et violette appliquée une seule fois lors de cette mise à jour.
-- Fiches de jeux avec panneaux arrondis ; les écrans avancés conservent leur structure Argosy.
-
-Même application et même clé de signature que a0.0.1-01 : installation en mise à jour
-possible, y compris depuis la recherche de mises à jour intégrée.
-
-Cette alpha ne valide pas les intégrations RomM/sauvegardes sur la console personnelle.
-JoiPlay et la restriction de suppression aux seuls jeux RomM restent à réaliser.
-Android 8 minimum ; APK arm64. La confirmation d’installation Android reste requise.
+La selection de Peanuts Native comme emulateur Switch reste requise pour lancer ses builds. Les sauvegardes RomM et le routage physique des deux ecrans demandent une validation sur la console personnelle.

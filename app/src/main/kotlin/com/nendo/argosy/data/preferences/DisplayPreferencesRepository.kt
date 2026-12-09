@@ -262,6 +262,7 @@ class DisplayPreferencesRepository @Inject constructor(
         val GAMES_DISPLAY_TARGET = stringPreferencesKey("games_display_target")
         val APPS_DISPLAY_TARGET = stringPreferencesKey("apps_display_target")
         val DUAL_SCREEN_INPUT_FOCUS = stringPreferencesKey("dual_screen_input_focus")
+        val ECLOSIA_THOR_SETS = stringSetPreferencesKey("eclosia_thor_sets_v3")
         val SCREEN_LAYOUTS = stringPreferencesKey("screen_layouts")
         val SCREEN_LAYOUTS_UNREADABLE = stringPreferencesKey("screen_layouts_unreadable")
         val INSTALLED_ONLY_HOME = booleanPreferencesKey("installed_only_home")
@@ -398,6 +399,19 @@ class DisplayPreferencesRepository @Inject constructor(
     val iconPack: Flow<String?> = dataStore.data
         .map { it[Keys.ICON_PACK] }
         .distinctUntilChanged()
+
+    suspend fun applyEclosiaThorLayout(setKey: String, screens: List<com.nendo.argosy.domain.model.ScreenSpec>): ScreenLayouts {
+        val updated = dataStore.edit { prefs ->
+            val migrated = prefs[Keys.ECLOSIA_THOR_SETS].orEmpty()
+            if (setKey !in migrated) {
+                val layouts = ScreenLayouts.fromJson(prefs[Keys.SCREEN_LAYOUTS])
+                prefs[Keys.SCREEN_LAYOUTS] = layouts.with(setKey, com.nendo.argosy.domain.model.ScreenLayout.defaultFor(screens)).toJson()
+                prefs[Keys.DUAL_SCREEN_ENABLED] = true
+                prefs[Keys.ECLOSIA_THOR_SETS] = migrated + setKey
+            }
+        }
+        return ScreenLayouts.fromJson(updated[Keys.SCREEN_LAYOUTS])
+    }
 
     suspend fun applyEclosiaAppearance(primary: Int) {
         dataStore.edit { prefs ->

@@ -1,5 +1,7 @@
 package com.nendo.argosy.ui.screens.eclosia
 
+import com.nendo.argosy.data.emulator.PeanutsFrontendEntry
+import com.nendo.argosy.data.emulator.PeanutsNative
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -10,11 +12,57 @@ class EclosiaBrowserTest {
         assertEquals(0, browserFocus(6, 1, 7))
         assertEquals(2, browserFocus(6, 3, 7))
     }
+    @Test fun `shoulders include applications and wrap in both directions`() {
+        assertEquals(BrowserSection.APPS.ordinal, browserSection(0, -1))
+        assertEquals(BrowserSection.APPS.ordinal, browserSection(2, 1))
+        assertEquals(0, browserSection(3, 1))
+    }
+    @Test fun `horizontal navigation preserves row and handles partial columns`() {
+        assertEquals(6, browserHorizontalFocus(2, 1, 10, 4))
+        assertEquals(9, browserHorizontalFocus(6, 1, 10, 4))
+        assertEquals(0, browserHorizontalFocus(8, 1, 10, 4))
+        assertEquals(8, browserHorizontalFocus(0, -1, 10, 4))
+        assertEquals(0, browserHorizontalFocus(0, 1, 0, 4))
+    }
+    @Test fun `Thor control uses the smaller internal panel regardless of display order`() {
+        val upper = com.nendo.argosy.domain.model.ScreenSpec("upper", 1920, 1080, true)
+        val lower = com.nendo.argosy.domain.model.ScreenSpec("lower", 1240, 1080, true)
+        for (screens in listOf(listOf(upper, lower), listOf(lower, upper))) {
+            val layout = com.nendo.argosy.domain.model.ScreenLayout.defaultFor(screens)
+            assertEquals("lower", layout.primaryKey)
+            assertEquals("upper", layout.presentationKey)
+        }
+    }
     @Test fun `platform aliases use the packaged folder artwork`() {
         assertEquals("n3ds", platformAssetSlug("3ds"))
         assertEquals("genesis", platformAssetSlug("megadrive"))
         assertEquals("psx", platformAssetSlug("ps1"))
         assertEquals("android", platformAssetSlug("androidapps"))
         assertNull(platformAssetSlug("unrecognized-platform"))
+    }
+    private val marker = "Peanuts Native ${PeanutsNative.PACKAGE}"
+
+    @Test fun `entry identifies the base application independently of its filename`() {
+        assertEquals("0100123456780000", PeanutsFrontendEntry.parse("$marker\n0100123456780800\n"))
+        assertEquals("0100123456780000", PeanutsFrontendEntry.parse("$marker\r\n0100123456780000\r\n"))
+    }
+    @Test fun `invalid and foreign entries do not become installed games`() {
+        assertNull(PeanutsFrontendEntry.parse("Peanuts Native other.app\n0100123456780000\n"))
+        assertNull(PeanutsFrontendEntry.parse("$marker\ninvalid\n"))
+        assertNull(PeanutsFrontendEntry.parse("$marker\n0400123456780000\n"))
+        assertNull(PeanutsFrontendEntry.parse("$marker\n0100123456780000\n" + "x".repeat(512)))
+    }
+    @Test fun `native frontend entries reuse the RomM library identity`() {
+        val id = "0100123456780000"
+        val pkg = com.nendo.argosy.data.emulator.SwitchPackage(id,
+            com.nendo.argosy.data.emulator.NativeBuildApp.PEANUTS,
+            com.nendo.argosy.data.emulator.SwitchPackage.Kind.BUILD, false)
+        val files = listOf("First.nutshell", "Second.nutshell").map {
+            com.nendo.argosy.data.scanner.SwitchScanFile(java.io.File(it), "switch", pkg)
+        }
+        val linked = com.nendo.argosy.data.scanner.SwitchScanPlanner.plan(files, setOf(id))
+        assertTrue(linked.all { it is com.nendo.argosy.data.scanner.SwitchScanEntry.Skip })
+        val standalone = com.nendo.argosy.data.scanner.SwitchScanPlanner.plan(files, emptySet())
+        assertEquals(1, standalone.count { it is com.nendo.argosy.data.scanner.SwitchScanEntry.Game })
     }
 }

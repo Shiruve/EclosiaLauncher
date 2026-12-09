@@ -43,6 +43,34 @@ class EclosiaBrowserRenderTest {
         }
     }
 
+    @Test fun fourRowsScrollHorizontally() {
+        val tiles = (0 until 80).map { EclosiaTile(it.toLong(), "Folder $it") }
+        compose.setContent {
+            MaterialTheme { EclosiaBrowserContent(EclosiaBrowserState(tiles, loading = false), 0, null,
+                openTile = {}, openDock = {}, onBack = {}, onHome = {}) }
+        }
+        val first = compose.onNodeWithText("Folder 0").fetchSemanticsNode().boundsInRoot
+        val second = compose.onNodeWithText("Folder 1").fetchSemanticsNode().boundsInRoot
+        val nextColumn = compose.onNodeWithText("Folder 4").fetchSemanticsNode().boundsInRoot
+        org.junit.Assert.assertEquals(first.left, second.left, 1f)
+        org.junit.Assert.assertTrue(second.top > first.top)
+        org.junit.Assert.assertTrue(nextColumn.left > first.left)
+        org.junit.Assert.assertEquals(first.top, nextColumn.top, 1f)
+        compose.onNode(hasScrollToIndexAction()).performScrollToIndex(79)
+        compose.onNodeWithText("Folder 79").assertIsDisplayed()
+    }
+
+    @Test fun applicationsHaveTheirOwnDockDestination() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        var destination = -1
+        compose.setContent {
+            MaterialTheme { EclosiaBrowserContent(EclosiaBrowserState(loading = false), 0, null,
+                openTile = {}, openDock = { destination = it }, onBack = {}, onHome = {}) }
+        }
+        compose.onNodeWithContentDescription(context.getString(com.nendo.argosy.R.string.library_apps_title)).performClick()
+        compose.runOnIdle { assertEquals(BrowserSection.APPS.ordinal, destination) }
+    }
+
     @Test fun emptyLibraryKeepsSettingsAndSearchAvailable() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         var destination = -1
@@ -51,7 +79,7 @@ class EclosiaBrowserRenderTest {
                 openTile = {}, openDock = { destination = it }, onBack = {}, onHome = {}) }
         }
         compose.onNodeWithContentDescription(context.getString(com.nendo.argosy.R.string.eclosia_settings)).performClick()
-        compose.runOnIdle { assertEquals(5, destination) }
+        compose.runOnIdle { assertEquals(6, destination) }
         compose.onNodeWithContentDescription(context.getString(com.nendo.argosy.R.string.eclosia_search)).assertIsDisplayed()
     }
 }

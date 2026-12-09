@@ -12,6 +12,8 @@ import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.data.repository.AppsRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -53,7 +55,13 @@ class AndroidGameScanner @Inject constructor(
      * back from insertion. Inserting alongside one of those is how this feature historically
      * produced duplicate rows for a single game.
      */
-    suspend fun scanInstalledGames(): AndroidScanResult = withContext(Dispatchers.IO) {
+    private val scanLock = Mutex()
+
+    suspend fun scanInstalledGames(enrichMetadata: Boolean = true): AndroidScanResult = withContext(Dispatchers.IO) {
+        scanLock.withLock { scanInstalledGamesLocked(enrichMetadata) }
+    }
+
+    private suspend fun scanInstalledGamesLocked(enrichMetadata: Boolean): AndroidScanResult {
         ensureAndroidPlatformExists()
         unlinkUninstalledApps()
         relinkInstalledRommAndroidApps()
@@ -76,7 +84,7 @@ class AndroidGameScanner @Inject constructor(
         for (app in installed) {
             val existing = gameDao.getByPackageName(app.packageName)
             if (existing != null) {
-                if (needsMetadata(existing)) {
+                if (enrichMetadata && needsMetadata(existing)) {
                     metadataFetcher.fetch(existing.id, app.packageName)
                     enriched++
                 }
@@ -103,12 +111,12 @@ class AndroidGameScanner @Inject constructor(
                 )
             )
             added++
-            metadataFetcher.fetch(gameId, app.packageName)
+            if (enrichMetadata) metadataFetcher.fetch(gameId, app.packageName)
         }
 
         refreshGameCount()
         Log.d(TAG, "scanInstalledGames: added $added, enriched $enriched of ${installed.size} installed apps")
-        AndroidScanResult(added = added, enriched = enriched)
+        return AndroidScanResult(added = added, enriched = enriched)
     }
 
     /**

@@ -107,6 +107,7 @@ class PeanutsBuilds @Inject constructor(
     suspend fun isBuiltForLaunch(game: GameEntity): Boolean = withContext(Dispatchers.IO) {
         val applicationId = peanutsApplicationId(game.titleId) ?: return@withContext false
         val buildFolder = preferencesRepository.userPreferences.first().peanutsBuildPath
+        if (buildFilesFor(game).any { it.extension.equals("nutshell", true) && PeanutsFrontendEntry.read(it) == applicationId }) return@withContext true
         val hasPack = peanutsPackDirs(Environment.getExternalStorageDirectory().absolutePath, buildFolder, applicationId)
             .any(fileAccessLayer::isDirectory)
         hasPack && (

@@ -454,7 +454,7 @@ object PlatformDefinitions {
         PlatformDef("gc", "GameCube", "GCN", setOf("iso", "gcm", "gcz", "rvz", "ciso", "wia", "wbfs", "zip", "7z"), 115),
         PlatformDef("wii", "Wii", "Wii", setOf("wbfs", "iso", "rvz", "gcz", "ciso", "wia", "wad", "zip", "7z"), 120),
         PlatformDef("wiiu", "Wii U", "Wii U", setOf("wud", "wux", "rpx", "wua", "zip", "7z"), 125),
-        PlatformDef("switch", "Switch", "Switch", setOf("nsp", "xci", "nsz", "xcz", "zip", "7z"), 130),
+        PlatformDef("switch", "Switch", "Switch", setOf("nsp", "xci", "nsz", "xcz", "nup", "nutshell", "zip", "7z"), 130),
         PlatformDef("switch2", "Switch 2", "Switch 2", setOf("nsp", "xci", "nsz", "xcz", "nup"), 131),
 
         // =====================================================================

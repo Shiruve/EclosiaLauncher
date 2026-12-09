@@ -76,6 +76,10 @@ class ScreenCatalog @Inject constructor(
         } catch (_: Exception) { null }
 
         fun panelSizeOf(context: Context, display: Display): Point {
+            val mode = display.mode
+            if (mode.physicalWidth > 0 && mode.physicalHeight > 0) {
+                return Point(mode.physicalWidth, mode.physicalHeight)
+            }
             if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
                 val bounds = runCatching {
                     context.createDisplayContext(display)

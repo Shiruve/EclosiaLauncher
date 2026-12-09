@@ -51,6 +51,10 @@ class SwitchContentReader @Inject constructor(
     }
 
     private fun extract(file: File): SwitchPackage? {
+        if (file.extension.equals("nutshell", ignoreCase = true)) {
+            val id = PeanutsFrontendEntry.read(file) ?: return null
+            return SwitchPackage(id, NativeBuildApp.PEANUTS, SwitchPackage.Kind.BUILD, false)
+        }
         val result = titleIdExtractor.extractTitleIdWithSource(file, SIGIL_SWITCH_SLUG) ?: return null
         val isBuild = isNativeBuildFile(file)
         if (isBuild && !result.fromBinary) return null

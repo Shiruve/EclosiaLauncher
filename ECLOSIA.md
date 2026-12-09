@@ -15,6 +15,25 @@ Le code Kotlin conserve le namespace amont ; l’application installée utilise
 - Stockage et sauvegardes Peanuts Native avec RomM.
 - Double écran adapté à la console de l’utilisateur.
 
+## Changements de a0.0.1-03
+
+Grille horizontale de quatre rangées. L1/R1 parcourt Plateformes, Tous les jeux,
+Favoris et Applications ; le dock offre les mêmes destinations. Les applications
+conservent leurs icônes, leur ordre, leur visibilité et leur cible d'écran.
+La détection locale des jeux Android déclarés se fait automatiquement sans
+attendre les métadonnées réseau. Les jeux sans catégorie restent ajoutables manuellement.
+
+Le profil Thor à deux écrans internes est migré une seule fois : le petit écran
+porte la navigation et le grand la présentation. Les dimensions physiques des
+panneaux sont utilisées pour les distinguer. Les profils avec écran externe
+et les changements manuels ultérieurs sont préservés.
+
+Les entrées Peanuts `.nutshell` sont validées par leur contenu et leur identifiant,
+puis rapprochées des jeux existants. La recherche porte sur les dossiers Switch
+et le chemin Peanuts configurable des réglages de stockage. Peanuts doit être
+sélectionné comme émulateur pour que ses builds soient jouables. Le contrôle
+sur Thor et les sauvegardes RomM personnelles restent à valider sur l'appareil.
+
 ## État de a0.0.1-02
 
 L’accueil et la bibliothèque standard utilisent une grille inspirée de Cocoon :

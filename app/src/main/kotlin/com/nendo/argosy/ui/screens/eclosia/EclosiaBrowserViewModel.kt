@@ -14,17 +14,26 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.Dispatchers
 import javax.inject.Inject
 
-internal enum class BrowserSection { PLATFORMS, ALL, FAVORITES }
+internal enum class BrowserSection { PLATFORMS, ALL, FAVORITES, APPS }
 internal data class BrowserLocation(val section: BrowserSection = BrowserSection.PLATFORMS, val platformId: Long? = null)
 data class EclosiaTile(
     val id: Long, val title: String, val icon: String? = null,
     val hero: String? = null, val logo: String? = null,
-    val game: Boolean = false, val installed: Boolean = false, val count: Int = 0, val remote: Boolean = false
+    val game: Boolean = false, val installed: Boolean = false, val count: Int = 0, val remote: Boolean = false, val packageName: String? = null, val iconPackageName: String? = null
 )
 data class EclosiaBrowserState(
     val tiles: List<EclosiaTile> = emptyList(), val platformTitle: String? = null,
     val section: Int = 0, val loading: Boolean = true, val error: Boolean = false
 )
+
+internal fun browserHorizontalFocus(current: Int, delta: Int, count: Int, rows: Int): Int {
+    if (count == 0) return 0
+    val columns = (count + rows - 1) / rows
+    val column = (current / rows + delta).mod(columns)
+    return (column * rows + current.mod(rows)).coerceAtMost(count - 1)
+}
+
+internal fun browserSection(current: Int, delta: Int): Int = (current + delta).mod(BrowserSection.entries.size)
 
 internal fun browserFocus(current: Int, delta: Int, count: Int): Int =
     if (count == 0) 0 else (current + delta).mod(count)
@@ -35,6 +44,12 @@ class EclosiaBrowserViewModel @Inject constructor(
     games: GameRepository,
     images: ImageCacheManager,
     preferences: UserPreferencesRepository,
+    private val androidScanner: com.nendo.argosy.data.scanner.AndroidGameScanner,
+    private val switchLibrary: com.nendo.argosy.data.scanner.SwitchLibraryOrganizer,
+    private val apps: com.nendo.argosy.data.repository.AppsRepository,
+    private val preferencesRepository: UserPreferencesRepository,
+    private val displayAffinity: com.nendo.argosy.util.DisplayAffinityHelper,
+    @dagger.hilt.android.qualifiers.ApplicationContext private val context: android.content.Context,
     sync: com.nendo.argosy.ui.screens.home.delegates.HomeSyncDelegate
 ) : ViewModel() {
     private var initialized = false
@@ -49,12 +64,40 @@ class EclosiaBrowserViewModel @Inject constructor(
     val focus = _focus.asStateFlow()
     private val _dock = MutableStateFlow<Int?>(null)
     val dock = _dock.asStateFlow()
-    val state = combine(platforms.observeVisiblePlatforms(), games.observeAllList(), images.gameArt, location) { ps, gs, art, loc ->
+    private val installedApps = apps.packageChanges.map {
+        androidScanner.scanInstalledGames(enrichMetadata = false)
+        apps.getInstalledApps(includeSystemApps = true)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+    private val visibleApps = combine(installedApps, preferencesRepository.preferences) { installed, prefs ->
+        com.nendo.argosy.data.repository.AppListFilter.ordered(installed.filter {
+            com.nendo.argosy.data.repository.AppListFilter.isShown(it, prefs.hiddenApps, prefs.visibleSystemApps, false)
+        }, prefs.appOrder)
+    }
+    private val _launches = MutableSharedFlow<Pair<android.content.Intent, android.os.Bundle?>>()
+    val launches = _launches.asSharedFlow()
+    fun launchApp(packageName: String) {
+        val intent = apps.getLaunchIntent(packageName) ?: return
+        viewModelScope.launch {
+            val prefs = preferencesRepository.preferences.first()
+            val options = displayAffinity.getAppLaunchOptions(
+                preferredScreenKey = prefs.appDisplayTargets[packageName],
+                rolesSwapped = com.nendo.argosy.data.preferences.SessionStateStore(context).isRolesSwapped(),
+                occupiedDisplayId = com.nendo.argosy.DualScreenManagerHolder.instance?.emulatorDisplayId,
+                defaultTarget = prefs.appsDisplayTarget
+            )
+            _launches.emit(intent to options)
+        }
+    }
+    val state = combine(platforms.observeVisiblePlatforms(), games.observeAllList(), images.gameArt, location, visibleApps) { ps, gs, art, loc, installed ->
         val visibleIds = ps.map { it.id }.toSet()
         val visible = gs.filter { !it.isHidden && it.platformId in visibleIds }
         val counts = visible.groupingBy { it.platformId }.eachCount()
         val platform = ps.firstOrNull { it.id == loc.platformId }
-        val tiles = if (loc.section == BrowserSection.PLATFORMS && loc.platformId == null) {
+        val tiles = if (loc.section == BrowserSection.APPS) {
+            installed.mapIndexed { index, app ->
+                EclosiaTile(index.toLong(), app.label, installed = true, packageName = app.packageName, iconPackageName = app.packageName)
+            }
+        } else if (loc.section == BrowserSection.PLATFORMS && loc.platformId == null) {
             ps.filter { (counts[it.id] ?: 0) > 0 }.sortedWith(compareBy({ it.sortOrder }, { it.name })).map { p ->
                 val slug = platformAssetSlug(p.slug)
                 EclosiaTile(p.id, p.name, slug?.let { asset(it, "icon") },
@@ -67,7 +110,7 @@ class EclosiaBrowserViewModel @Inject constructor(
                 .sortedBy { it.sortTitle.lowercase() }.map { g ->
                     val a = art[g.id]
                     EclosiaTile(g.id, g.title, a?.coverPath, a?.backgroundPath ?: a?.coverPath,
-                        a?.logoPath, game = true, installed = g.isDownloaded, remote = g.rommId != null)
+                        a?.logoPath, game = true, installed = g.isDownloaded || g.playableInPeanuts || g.packageName != null, remote = g.rommId != null, iconPackageName = g.packageName)
                 }
         }
         EclosiaBrowserState(tiles, platform?.name, loc.section.ordinal, loading = false)
@@ -82,8 +125,13 @@ class EclosiaBrowserViewModel @Inject constructor(
             state.collect { _focus.value = _focus.value.coerceIn(0, (it.tiles.size - 1).coerceAtLeast(0)) }
         }
     }
+    fun refreshNativeBuilds() { viewModelScope.launch { switchLibrary.repairLibrary() } }
     fun select(index: Int) { _dock.value = null; _focus.value = index }
     fun move(delta: Int) { _dock.value = null; _focus.value = browserFocus(_focus.value, delta, state.value.tiles.size) }
+    fun moveColumn(delta: Int, rows: Int) {
+        _dock.value = null
+        _focus.value = browserHorizontalFocus(_focus.value, delta, state.value.tiles.size, rows)
+    }
     fun focusDock(delta: Int = 0) { _dock.value = ((_dock.value ?: 0) + delta).mod(DOCK_COUNT) }
     fun leaveDock() { _dock.value = null }
     fun openPlatform(id: Long) { location.value = BrowserLocation(platformId = id); _focus.value = 0 }
@@ -93,7 +141,7 @@ class EclosiaBrowserViewModel @Inject constructor(
         showSection(0)
         return true
     }
-    companion object { const val DOCK_COUNT = 6 }
+    companion object { const val DOCK_COUNT = 7 }
 }
 
 private val platformAssets = setOf("switch", "n3ds", "nds", "gc", "wii", "wiiu", "gba", "gb", "gbc", "nes", "snes", "n64", "psx", "ps2", "psp", "psvita", "dreamcast", "saturn", "genesis", "mastersystem", "gamegear", "android", "steam", "windows", "rpgmaker")

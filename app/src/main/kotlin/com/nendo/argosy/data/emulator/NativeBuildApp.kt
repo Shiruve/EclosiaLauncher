@@ -48,7 +48,7 @@ private const val NATIVE_BUILD_EXTENSION = "nup"
 
 private val SWITCH_DUMP_EXTENSIONS = setOf("nsp", "xci", "nsz", "xcz")
 
-fun isNativeBuildFile(file: File): Boolean = file.extension.equals(NATIVE_BUILD_EXTENSION, ignoreCase = true)
+fun isNativeBuildFile(file: File): Boolean = file.extension.equals(NATIVE_BUILD_EXTENSION, ignoreCase = true) || file.extension.equals("nutshell", ignoreCase = true)
 
 fun isSwitchDumpFile(file: File): Boolean = file.extension.lowercase() in SWITCH_DUMP_EXTENSIONS
 
