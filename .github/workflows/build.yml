@@ -36,9 +36,14 @@ jobs:
       - name: Build and test update flow
         run: |
           chmod +x gradlew
-          ./gradlew :app:assembleDebug :app:testDebugUnitTest --tests '*EclosiaVersionTest' --tests '*UpdatePromptRulesTest' --tests '*UpdateApkFilesTest' --tests '*UpdateApkSelectionTest' --tests '*PrivilegedAccessRulesTest' --tests '*NavAvailabilityTest' --tests '*EclosiaBrowserTest' --console=plain --max-workers=2 -Pkotlin.compiler.execution.strategy=in-process -Dorg.gradle.jvmargs="-Xmx12g -XX:+UseParallelGC -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8"
+          ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest :app:testDebugUnitTest --tests '*EclosiaVersionTest' --tests '*UpdatePromptRulesTest' --tests '*UpdateApkFilesTest' --tests '*UpdateApkSelectionTest' --tests '*PrivilegedAccessRulesTest' --tests '*NavAvailabilityTest' --tests '*EclosiaBrowserTest' --tests '*ArtworkDelegateTest' --tests '*GameArtIndexTest' --tests '*ScreenScraperArtTest' --tests '*MetadataProvidersFocusTest' --tests '*ArtPickerConfigTest' -PallAbis -Pandroid.injected.build.abi=x86_64 --console=plain --max-workers=2 -Pkotlin.compiler.execution.strategy=in-process -Dorg.gradle.jvmargs="-Xmx12g -XX:+UseParallelGC -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8"
       - uses: actions/upload-artifact@v4
         with:
           name: eclosia-test-results
           path: app/build/reports/tests/
-
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eclosia-qa-apks
+          path: |
+            app/build/intermediates/apk/debug/*.apk
+            app/build/intermediates/apk/androidTest/debug/*.apk
