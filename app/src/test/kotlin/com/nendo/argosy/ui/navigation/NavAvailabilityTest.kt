@@ -8,6 +8,21 @@ import org.junit.Test
 
 class NavAvailabilityTest {
 
+    @Test
+    fun `Cocoon routes own their dock without a second navigation bar`() {
+        assertTrue(eclosiaBrowserOwnsDock(Screen.Home.route))
+        assertTrue(eclosiaBrowserOwnsDock(Screen.Library.route))
+        assertTrue(eclosiaBrowserOwnsDock(Screen.Library.createRoute(platformId = 12)))
+    }
+
+    @Test
+    fun `legacy filtered library and other pages keep shared navigation`() {
+        assertFalse(eclosiaBrowserOwnsDock(Screen.Library.route, source = "ROMM"))
+        assertFalse(eclosiaBrowserOwnsDock(Screen.Library.route, filters = "favorites"))
+        assertFalse(eclosiaBrowserOwnsDock(Screen.Settings.route))
+        assertFalse(eclosiaBrowserOwnsDock(null))
+    }
+
     private val syncRoutes = listOf(Screen.SyncMonitor.route, Screen.SaveSync.route)
 
     @Test

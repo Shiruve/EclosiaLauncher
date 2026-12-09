@@ -115,7 +115,7 @@ fun NavGraph(
             val platformId = backStackEntry.arguments?.getString("platformId")?.toLongOrNull()
             val source = backStackEntry.arguments?.getString("source")
             val filters = backStackEntry.arguments?.getString("filters")
-            if (source == null && filters == null) {
+            if (eclosiaBrowserOwnsDock(Screen.Library.route, source, filters)) {
                 com.nendo.argosy.ui.screens.eclosia.EclosiaBrowserScreen(
                     onGameSelect = { navController.navigate(Screen.GameDetail.createRoute(it)) },
                     onSearch = { navController.navigate(Screen.Search.route) },

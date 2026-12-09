@@ -110,6 +110,7 @@ import com.nendo.argosy.ui.input.UiShortcut
 import com.nendo.argosy.ui.input.UiShortcutGate
 import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.ui.navigation.NavBarVisibility
+import com.nendo.argosy.ui.navigation.eclosiaBrowserOwnsDock
 import com.nendo.argosy.ui.navigation.NavGraph
 import com.nendo.argosy.ui.navigation.NavRing
 import com.nendo.argosy.ui.navigation.RouteRestore
@@ -1191,8 +1192,11 @@ fun ArgosyApp(
             }
 
             val onRingDestination = navRingState.destinations.any { NavRing.routeMatches(it.route, currentRoute) }
-            val homeAppBarOwnsBottom = currentRoute == Screen.Home.route &&
-                presentationShowsHints
+            val screenOwnsBottom = eclosiaBrowserOwnsDock(
+                currentRoute,
+                source = navBackStackEntry?.arguments?.getString("source"),
+                filters = navBackStackEntry?.arguments?.getString("filters")
+            )
             val appPromptShowing = saveConflictInfo != null ||
                 backgroundConflictInfo != null ||
                 coreCrashPrompt != null ||
@@ -1201,7 +1205,7 @@ fun ArgosyApp(
                 steamLauncherLinkPrompt != null
             val navBarAllowed = onRingDestination &&
                 !hasCapturingOverlay &&
-                !homeAppBarOwnsBottom &&
+                !screenOwnsBottom &&
                 !setupActive &&
                 !isDrawerOpen &&
                 !isQuickSettingsOpen &&
@@ -1353,10 +1357,10 @@ fun ArgosyApp(
                     val density = LocalDensity.current
                     var navBarHeight by remember { mutableStateOf(0.dp) }
                     val navBarHoldsSpace = navRingState.isAlwaysVisible && onRingDestination &&
-                        !homeAppBarOwnsBottom && !setupActive && navBarHeight > 0.dp
+                        !screenOwnsBottom && !setupActive && navBarHeight > 0.dp
                     val navBarClearance = if (navBarHoldsSpace) navBarHeight + Dimens.spacingSm else 0.dp
                     val navBarOverlays = !navRingState.isAlwaysVisible && onRingDestination &&
-                        navRingState.destinations.size > 1 && !homeAppBarOwnsBottom && !setupActive &&
+                        navRingState.destinations.size > 1 && !screenOwnsBottom && !setupActive &&
                         navBarHeight > 0.dp
                     val navBarOverlayInset = if (navBarOverlays) navBarHeight + Dimens.spacingSm else 0.dp
                     val navBarLift by androidx.compose.animation.core.animateDpAsState(

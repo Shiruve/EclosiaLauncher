@@ -12,7 +12,7 @@
     <string name="eclosia_empty">Votre bibliothèque commence ici</string>
     <string name="eclosia_empty_help">Ouvrez les réglages pour connecter RomM ou scanner vos jeux.</string>
     <string name="eclosia_error">Impossible de charger la bibliothèque. Revenez sur cet écran pour réessayer.</string>
-    <string name="eclosia_game_count">%1$d jeux</string>
+    <string name="eclosia_game_count">Jeux : %1$d</string>
     <string name="eclosia_library">VOTRE BIBLIOTHÈQUE</string>
     <string name="eclosia_stage_hint">Choisissez une plateforme. Retrouvez votre prochaine aventure.</string>
     <string name="eclosia_not_installed">Non installé</string>
