@@ -45,7 +45,7 @@ class EclosiaBrowserViewModel @Inject constructor(
     images: ImageCacheManager,
     preferences: UserPreferencesRepository,
     private val androidScanner: com.nendo.argosy.data.scanner.AndroidGameScanner,
-    private val switchLibrary: com.nendo.argosy.data.scanner.SwitchLibraryOrganizer,
+    private val peanuts: com.nendo.argosy.data.emulator.PeanutsBuilds,
     private val apps: com.nendo.argosy.data.repository.AppsRepository,
     private val preferencesRepository: UserPreferencesRepository,
     private val displayAffinity: com.nendo.argosy.util.DisplayAffinityHelper,
@@ -125,7 +125,7 @@ class EclosiaBrowserViewModel @Inject constructor(
             state.collect { _focus.value = _focus.value.coerceIn(0, (it.tiles.size - 1).coerceAtLeast(0)) }
         }
     }
-    fun refreshNativeBuilds() { viewModelScope.launch { switchLibrary.repairLibrary() } }
+    fun refreshNativeBuilds() { viewModelScope.launch { peanuts.refresh() } }
     fun select(index: Int) { _dock.value = null; _focus.value = index }
     fun move(delta: Int) { _dock.value = null; _focus.value = browserFocus(_focus.value, delta, state.value.tiles.size) }
     fun moveColumn(delta: Int, rows: Int) {
