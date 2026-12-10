@@ -1,8 +1,7 @@
 name: Eclosia checks
 
 on:
-  push:
-    branches: [main]
+  workflow_dispatch:
   pull_request:
     branches: [main]
 
@@ -47,3 +46,4 @@ jobs:
           path: |
             app/build/intermediates/apk/debug/*.apk
             app/build/intermediates/apk/androidTest/debug/*.apk
+
