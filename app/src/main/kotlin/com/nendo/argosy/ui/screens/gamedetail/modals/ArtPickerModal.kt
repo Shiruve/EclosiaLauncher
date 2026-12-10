@@ -175,23 +175,25 @@ fun ArtPickerModal(
 }
 
 @get:StringRes
-private val ArtSlot.tabLabelRes: Int
+internal val ArtSlot.tabLabelRes: Int
     get() = when (this) {
         ArtSlot.COVER -> R.string.gamedetail_artwork_row_cover
         ArtSlot.BACKGROUND -> R.string.gamedetail_artwork_row_background
         ArtSlot.LOGO -> R.string.gamedetail_artwork_row_logo
         ArtSlot.BOX_3D -> R.string.gamedetail_artwork_row_box_3d
-        ArtSlot.BOX_SPINE, ArtSlot.BOX_BACK -> error("$this has no artwork picker tab")
+        ArtSlot.BOX_SPINE -> R.string.gamedetail_artwork_row_box_spine
+        ArtSlot.BOX_BACK -> R.string.gamedetail_artwork_row_box_back
     }
 
 @get:StringRes
-private val ArtSlot.revertLabelRes: Int
+internal val ArtSlot.revertLabelRes: Int
     get() = when (this) {
         ArtSlot.COVER -> R.string.gamedetail_artwork_row_revert_cover
         ArtSlot.BACKGROUND -> R.string.gamedetail_artwork_row_revert_background
         ArtSlot.LOGO -> R.string.gamedetail_artwork_row_revert_logo
         ArtSlot.BOX_3D -> R.string.gamedetail_artwork_row_revert_box_3d
-        ArtSlot.BOX_SPINE, ArtSlot.BOX_BACK -> error("$this has no artwork picker tab")
+        ArtSlot.BOX_SPINE -> R.string.gamedetail_artwork_row_revert_box_spine
+        ArtSlot.BOX_BACK -> R.string.gamedetail_artwork_row_revert_box_back
     }
 
 @Composable
@@ -243,7 +245,8 @@ val ArtSlot.fileBrowserTitleRes: Int
         ArtSlot.BACKGROUND -> R.string.gamedetail_art_picker_file_browser_title_background
         ArtSlot.LOGO -> R.string.gamedetail_art_picker_file_browser_title_logo
         ArtSlot.BOX_3D -> R.string.gamedetail_art_picker_file_browser_title_box_3d
-        ArtSlot.BOX_SPINE, ArtSlot.BOX_BACK -> error("$this has no artwork picker tab")
+        ArtSlot.BOX_SPINE -> R.string.gamedetail_art_picker_file_browser_title_box_spine
+        ArtSlot.BOX_BACK -> R.string.gamedetail_art_picker_file_browser_title_box_back
     }
 
 @Composable

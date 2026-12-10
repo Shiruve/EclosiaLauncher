@@ -53,6 +53,12 @@ internal object ScreenScraperArt {
         return found.distinctBy { it.url }.take(48)
     }
 
+    fun isAccountReply(body: String): Boolean = runCatching {
+        val response = (adapter.fromJson(body) as? Map<*, *>)?.get("response") as? Map<*, *>
+        val user = response?.get("ssuser") as? Map<*, *>
+        !user?.get("id")?.toString().isNullOrBlank()
+    }.getOrDefault(false)
+
     fun isReply(body: String): Boolean = runCatching {
         (adapter.fromJson(body) as? Map<*, *>)?.get("response") is Map<*, *>
     }.getOrDefault(false)
@@ -88,8 +94,12 @@ class ScreenScraperClient @Inject constructor(private val preferences: MetadataP
 
     suspend fun verify(): ProviderResult<Unit> = mutex.withLock {
         val credentials = credentials() ?: return@withLock ProviderResult.Unauthorized
-        when (val result = fetch(credentials, "jeuRecherche.php", "recherche", "Super Mario Bros")) {
-            is ProviderResult.Found -> ProviderResult.Found(Unit)
+        when (val result = fetch(credentials, "ssuserInfos.php")) {
+            is ProviderResult.Found -> if (withContext(Dispatchers.IO) { ScreenScraperArt.isAccountReply(result.value) }) {
+                ProviderResult.Found(Unit)
+            } else {
+                ProviderResult.Unauthorized
+            }
             ProviderResult.Unauthorized -> ProviderResult.Unauthorized
             else -> ProviderResult.NetworkError
         }
@@ -100,11 +110,11 @@ class ScreenScraperClient @Inject constructor(private val preferences: MetadataP
         return values.takeIf { it.keys.containsAll(MetadataProviderPreferencesRepository.SCREEN_SCRAPER_FIELDS) }
     }
 
-    private suspend fun fetch(values: Map<String, String>, endpoint: String, parameter: String, value: String): ProviderResult<String> {
+    private suspend fun fetch(values: Map<String, String>, endpoint: String, parameter: String? = null, value: String? = null): ProviderResult<String> {
         val url = "https://api.screenscraper.fr/api2/$endpoint".toHttpUrl().newBuilder()
             .addQueryParameter("softname", "Eclosia ${BuildConfig.VERSION_NAME}")
             .addQueryParameter("output", "json")
-            .addQueryParameter(parameter, value)
+            .apply { if (parameter != null) addQueryParameter(parameter, value) }
             .apply { values.forEach { (key, text) -> addQueryParameter(key, text) } }.build()
         val reply = MetadataHttp.execute(Request.Builder().url(url).build()) ?: return ProviderResult.NetworkError
         val valid = withContext(Dispatchers.IO) { ScreenScraperArt.isReply(reply.body) }

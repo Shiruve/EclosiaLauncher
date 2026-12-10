@@ -35,7 +35,7 @@ object ComponentDefaults {
         const val backdropColumns = 6
         const val backdropIconRatio = 0.1f
         const val backdropOpacity = 0.28f
-        const val focusGlowOpacity = 0.18f
+        const val focusGlowOpacity = 0.3f
     }
 
     object Presentation {

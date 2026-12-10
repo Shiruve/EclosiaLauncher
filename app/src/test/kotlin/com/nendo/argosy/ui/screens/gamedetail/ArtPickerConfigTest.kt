@@ -1,5 +1,9 @@
 package com.nendo.argosy.ui.screens.gamedetail
 
+import com.nendo.argosy.ui.screens.gamedetail.modals.tabLabelRes
+import com.nendo.argosy.ui.screens.gamedetail.modals.revertLabelRes
+import com.nendo.argosy.ui.screens.gamedetail.modals.fileBrowserTitleRes
+
 import com.nendo.argosy.data.model.ArtSlot
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -7,6 +11,14 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ArtPickerConfigTest {
+    @Test fun allPickableSlotsHaveLabelsForTabsRevertAndFileImport() {
+        PICKABLE_ART_SLOTS.forEach { slot ->
+            assertTrue(slot.tabLabelRes != 0)
+            assertTrue(slot.revertLabelRes != 0)
+            assertTrue(slot.fileBrowserTitleRes != 0)
+        }
+    }
+
 
     @Test
     fun `covers show three portrait tiles cropped to box art shape`() {

@@ -632,4 +632,10 @@
     <string name="gamedetail_footer_play_resume_game">Reprendre</string>
     <string name="gamedetail_footer_play_closing_game">Sauvegarde en cours</string>
     <string name="gamedetail_footer_close_game">Fermer le jeu</string>
+    <string name="gamedetail_artwork_row_box_spine">Tranche de la boîte</string>
+    <string name="gamedetail_artwork_row_box_back">Dos de la boîte</string>
+    <string name="gamedetail_artwork_row_revert_box_spine">Rétablir la tranche</string>
+    <string name="gamedetail_artwork_row_revert_box_back">Rétablir le dos</string>
+    <string name="gamedetail_art_picker_file_browser_title_box_spine">Choisir la tranche</string>
+    <string name="gamedetail_art_picker_file_browser_title_box_back">Choisir le dos</string>
 </resources>

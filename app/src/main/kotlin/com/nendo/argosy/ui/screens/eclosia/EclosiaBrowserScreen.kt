@@ -3,7 +3,9 @@ package com.nendo.argosy.ui.screens.eclosia
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
+import androidx.compose.ui.graphics.Brush
+import com.nendo.argosy.ui.components.ScreenBackdropLayer
+import com.nendo.argosy.ui.theme.backdrop.BackdropRole
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -120,13 +122,13 @@ fun EclosiaBrowserScreen(
     BackHandler(state.platformTitle != null || state.section != 0) { viewModel.back() }
     val owner = remember(viewModel) { SlotOwner.of("eclosia-browser", viewModel) }
     PresentOnCompanion(owner, PresentationSlot.EclosiaBrowser(selected))
-    EclosiaBrowserContent(state, focus, dock, openTile, openDock)
+    EclosiaBrowserContent(state, focus, dock, openTile, openDock, onBack = { viewModel.back(); Unit })
 }
 
 @Composable
 internal fun EclosiaBrowserContent(
     state: EclosiaBrowserState, focus: Int, dock: Int?,
-    openTile: (Int) -> Unit, openDock: (Int) -> Unit
+    openTile: (Int) -> Unit, openDock: (Int) -> Unit, onBack: () -> Unit = {}
 ) {
     val paint = eclosiaPalette()
     val rows = state.rows
@@ -146,9 +148,19 @@ internal fun EclosiaBrowserContent(
         }
     }
     BoxWithConstraints(Modifier.fillMaxSize().background(paint.paper)) {
+        ScreenBackdropLayer(BackdropRole.CONTENT)
         EclosiaDots(Modifier.fillMaxSize())
         val compact = maxHeight < DimensionTokens.Layout.eclosiaCompactHeight.dp.scaled()
         Column(Modifier.fillMaxSize().padding(if (compact) Dimens.spacingSm else Dimens.spacingMd), horizontalAlignment = Alignment.CenterHorizontally) {
+            state.platformTitle?.let { title ->
+                Row(Modifier.fillMaxWidth().padding(bottom = Dimens.spacingMd), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(Dimens.iconXl).clickableNoFocus(onClick = onBack), contentAlignment = Alignment.Center) {
+                        Icon(Icons.Rounded.ArrowBack, stringResource(R.string.eclosia_platforms), tint = paint.ink)
+                    }
+                    Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold,
+                        color = paint.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
             val gridSpacing = DimensionTokens.Layout.eclosiaGridSpacing.dp.scaled()
             BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                 when {
@@ -180,19 +192,20 @@ internal fun EclosiaBrowserContent(
                     }
                 }
             }
-            Text(stringResource(R.string.eclosia_shoulder_hint), color = paint.muted, style = MaterialTheme.typography.labelSmall,
-                modifier = Modifier.padding(top = Dimens.spacingSm))
             Surface(shape = RoundedCornerShape(Dimens.radiusPill), color = paint.white, shadowElevation = Dimens.spacingXs,
                 modifier = Modifier.padding(top = Dimens.spacingSm).widthIn(max = DimensionTokens.Layout.eclosiaDock.dp.scaled() * EclosiaBrowserViewModel.DOCK_COUNT + Dimens.spacingXs * (EclosiaBrowserViewModel.DOCK_COUNT + 1)).fillMaxWidth()) {
                 Row(Modifier.padding(Dimens.spacingXs), horizontalArrangement = Arrangement.spacedBy(Dimens.spacingXs)) {
                     val icons = listOf(Icons.Rounded.Folder, Icons.Rounded.SportsEsports, Icons.Rounded.Favorite, Icons.Rounded.Apps, Icons.Rounded.Download, Icons.Rounded.Search, Icons.Rounded.Settings)
                     val labels = listOf(R.string.eclosia_platforms, R.string.eclosia_all, R.string.eclosia_favorites, R.string.library_apps_title, R.string.eclosia_downloads, R.string.eclosia_search, R.string.eclosia_settings)
                     icons.forEachIndexed { index, icon ->
-                        Box(Modifier.weight(1f).aspectRatio(1f).clip(RoundedCornerShape(Dimens.radiusPill))
-                            .background(if (dock == index || (dock == null && state.section == index && state.platformTitle == null)) paint.lavender else paint.white)
-                            .then(if (dock == index) Modifier.border(DimensionTokens.Layout.eclosiaFocusBorder.dp.scaled(), paint.purple, RoundedCornerShape(Dimens.radiusPill)) else Modifier)
+                        Box(Modifier.weight(1f).aspectRatio(1f)
                             .clickableNoFocus { openDock(index) }, contentAlignment = Alignment.Center) {
-                            Icon(icon, stringResource(labels[index]), Modifier.size(Dimens.iconMd), tint = paint.purple)
+                            Box(Modifier.padding(Dimens.spacingSm).fillMaxSize()
+                                .background(Brush.verticalGradient(listOf(paint.purple, paint.lavender)), RoundedCornerShape(Dimens.radiusPill)),
+                                contentAlignment = Alignment.Center) {
+                                Icon(icon, stringResource(labels[index]), Modifier.size(Dimens.iconMd), tint = paint.ink)
+                            }
+                            if (dock == index) EclosiaFocusCorners(Modifier.matchParentSize())
                         }
                     }
                 }

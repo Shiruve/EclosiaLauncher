@@ -15,6 +15,16 @@ Le code Kotlin conserve le namespace amont ; lâ€™application installÃ©e utilise
 - Stockage et sauvegardes Peanuts Native avec RomM.
 - Double Ã©cran adaptÃ© Ã  la console de lâ€™utilisateur.
 
+## Changements de a0.0.1-06
+
+Correctif Artwork des six onglets et vérification ScreenScraper via ssuserInfos.php.
+Premiers ajustements visuels depuis le relevé Cocoon : Nunito libre, coins lumineux,
+dock circulaire et retour dans les dossiers. Le fond configurable du thème est utilisé
+par la bibliothèque. Les polices personnalisées restent prioritaires.
+La reproduction complète des menus et réglages n’est pas achevée ; voir
+`docs/cocoon-observation.md`. Aucun APK modifié de Cocoon ni clé de développeur
+Cocoon n’est utilisé. Connexion réelle ScreenScraper et affichage a06 à valider.
+
 ## Changements de a0.0.1-05
 
 Trois lignes par dÃ©faut, appliquÃ©es une fois Ã  cette mise Ã  jour et toujours

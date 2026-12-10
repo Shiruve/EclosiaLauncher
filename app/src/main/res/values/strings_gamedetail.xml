@@ -1361,4 +1361,10 @@
     <!-- Stands in for the platform's name in the game header when the library has no platform row
          for this game. Adjective describing the platform, not a command. -->
     <string name="gamedetail_header_platform_unknown">Unknown</string>
+    <string name="gamedetail_artwork_row_box_spine">Box spine</string>
+    <string name="gamedetail_artwork_row_box_back">Box back</string>
+    <string name="gamedetail_artwork_row_revert_box_spine">Revert box spine</string>
+    <string name="gamedetail_artwork_row_revert_box_back">Revert box back</string>
+    <string name="gamedetail_art_picker_file_browser_title_box_spine">Choose box spine</string>
+    <string name="gamedetail_art_picker_file_browser_title_box_back">Choose box back</string>
 </resources>

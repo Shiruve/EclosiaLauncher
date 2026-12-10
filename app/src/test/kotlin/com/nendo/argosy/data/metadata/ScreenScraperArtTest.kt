@@ -26,6 +26,13 @@ class ScreenScraperArtTest {
         assertTrue(ScreenScraperArt.decode(reply, ArtSlot.BOX_BACK).isEmpty())
     }
 
+    @Test fun `account verification requires an identified user rather than search results`() {
+        assertFalse(ScreenScraperArt.isAccountReply(reply))
+        assertFalse(ScreenScraperArt.isAccountReply("""{"response":{"ssuser":{}}}"""))
+        assertFalse(ScreenScraperArt.isAccountReply("Erreur: bad credentials"))
+        assertTrue(ScreenScraperArt.isAccountReply("""{"response":{"ssuser":{"id":"qa-user","numid":"123"}}}"""))
+    }
+
     @Test fun `provider preferences never print stored credentials`() {
         val prefs = MetadataProviderPreferences(screenScraper = mapOf("devpassword" to "private-dev-value", "sspassword" to "private-user-value"))
         assertFalse(prefs.toString().contains("private-dev-value"))

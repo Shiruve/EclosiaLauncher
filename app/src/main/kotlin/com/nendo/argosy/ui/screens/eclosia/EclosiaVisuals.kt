@@ -39,6 +39,8 @@ internal fun EclosiaFocusCorners(modifier: Modifier = Modifier) {
             }
             drawPath(path, color.copy(alpha = ComponentDefaults.Eclosia.focusGlowOpacity),
                 style = Stroke(glow.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+            drawPath(path, color.copy(alpha = ComponentDefaults.Eclosia.focusGlowOpacity),
+                style = Stroke(glow.toPx() / 2, cap = StrokeCap.Round, join = StrokeJoin.Round))
             drawPath(path, color, style = Stroke(stroke.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
         }
     }
