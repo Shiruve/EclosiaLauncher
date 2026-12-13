@@ -95,6 +95,19 @@ class EmulatorResolverTest {
     }
 
     @Test
+    fun `native build beats platform default but explicit game override wins`() = runTest {
+        val peanuts = EmulatorRegistry.getById(PeanutsNative.EMULATOR_ID)!!
+        val eden = EmulatorRegistry.getById("eden")!!
+        stubDetectorWith(installedEmulator(peanuts), installedEmulator(eden))
+        coEvery { emulatorConfigDao.hasNativeBuild(1L) } returns true
+        coEvery { emulatorConfigDao.getDefaultForPlatform(10L) } returns createConfig(
+            platformId = 10L, packageName = eden.packageName, isDefault = true)
+        assertEquals(peanuts.packageName, resolver.getEmulatorPackageForGame(1L, 10L, "switch"))
+        coEvery { emulatorConfigDao.getByGameId(1L) } returns createConfig(gameId = 1L, packageName = eden.packageName)
+        assertEquals(eden.packageName, resolver.getEmulatorPackageForGame(1L, 10L, "switch"))
+    }
+
+    @Test
     fun `installed game override beats the platform default so per-game saves land in the per-game emulator`() =
         runTest {
             coEvery { emulatorConfigDao.getByGameId(1L) } returns createConfig(

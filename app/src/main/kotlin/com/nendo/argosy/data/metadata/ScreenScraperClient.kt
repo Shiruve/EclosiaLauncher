@@ -56,7 +56,7 @@ internal object ScreenScraperArt {
     fun isAccountReply(body: String): Boolean = runCatching {
         val response = (adapter.fromJson(body) as? Map<*, *>)?.get("response") as? Map<*, *>
         val user = response?.get("ssuser") as? Map<*, *>
-        !user?.get("id")?.toString().isNullOrBlank()
+        user?.get("id")?.toString().isNullOrBlank().not()
     }.getOrDefault(false)
 
     fun isReply(body: String): Boolean = runCatching {

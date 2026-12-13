@@ -8,6 +8,19 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class EclosiaBrowserTest {
+    @Test fun `shortcut identity is per package and id and is safe as an icon filename`() {
+        val key = com.nendo.argosy.data.repository.shortcutKey("cyou.joiplay.joiplay", "game/../1")
+        assertTrue(key.matches(Regex("[0-9a-f]{64}")))
+        assertEquals(key, com.nendo.argosy.data.repository.shortcutKey("cyou.joiplay.joiplay", "game/../1"))
+        assertNotEquals(key, com.nendo.argosy.data.repository.shortcutKey("other.app", "game/../1"))
+        assertNotEquals(key, com.nendo.argosy.data.repository.shortcutKey("cyou.joiplay.joiplay", "2"))
+    }
+    @Test fun `only documented Peanuts shortcut ids link to RomM entries`() {
+        assertEquals("0100123456780000", com.nendo.argosy.data.repository.peanutsShortcutTitleId(PeanutsNative.PACKAGE, "game-0100123456780000"))
+        assertNull(com.nendo.argosy.data.repository.peanutsShortcutTitleId("other.app", "game-0100123456780000"))
+        assertNull(com.nendo.argosy.data.repository.peanutsShortcutTitleId(PeanutsNative.PACKAGE, "Game title"))
+        assertNull(com.nendo.argosy.data.repository.peanutsShortcutTitleId(PeanutsNative.PACKAGE, "game-010012345678ZZZZ"))
+    }
     @Test fun `focus remains valid with empty library and across wrap boundaries`() {
         assertEquals(0, browserFocus(0, -4, 0))
         assertEquals(6, browserFocus(0, -1, 7))

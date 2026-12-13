@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="eclosia_shortcut_add">Add game shortcut</string>
+    <string name="eclosia_shortcut_failed">Shortcut unavailable. Choose Eclosia as the default home app and add the shortcut again from its application.</string>
+    <string name="eclosia_shortcut_remove">Remove shortcut</string>
+    <string name="eclosia_shortcut_remove_warning">Remove this shortcut? Game files and saves will stay.</string>
+    <string name="eclosia_build_files_delete">Delete build entry files</string>
+    <string name="eclosia_build_files_warning">Delete the scanned .nup/.nutshell files? ROMs, saves and RomM stay. Private packs must be removed in Peanuts.</string>
+    <string name="eclosia_build_files_deleted">Build entry files removed. Private packs remain managed by Peanuts.</string>
+    <string name="eclosia_build_files_failed">No accessible build file was removed. Manage private builds in Peanuts.</string>
+    <string name="eclosia_build_badge">BUILD</string>
+    <string name="eclosia_menu">Menu</string>
+    <string name="eclosia_menu_hint">↑ ↓ Select · A Open · B Back</string>
+    <string name="eclosia_sort">Sort games</string>
+    <string name="eclosia_grid">Grid layout</string>
+    <string name="eclosia_sort_name">Name A–Z</string>
+    <string name="eclosia_sort_recent">Recently played</string>
+    <string name="eclosia_sort_playtime">Most played</string>
+    <string name="eclosia_sort_added">Recently added</string>
+    <string name="eclosia_rows_count">%1$d rows</string>
+    <string name="eclosia_open">Open</string>
+    <string name="eclosia_favorite_toggle">Add / remove favorite</string>
+    <string name="eclosia_sort_hint">X · Sort</string>
+    <string name="eclosia_options_hint">Y · Options</string>
+</resources>

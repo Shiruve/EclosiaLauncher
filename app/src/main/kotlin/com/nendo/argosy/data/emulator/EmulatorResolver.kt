@@ -42,7 +42,8 @@ class EmulatorResolver @Inject constructor(
 
     /**
      * The emulator a game launches with: the game override, then the platform default, each as a
-     * known emulator or an ad-hoc app bound by package, then the platform's preferred installed
+     * known emulator or an ad-hoc app bound by package. A flagged native build takes precedence
+     * over the platform default, but not a per-game override. Then the platform's preferred installed
      * emulator. GameLauncher
      * launches with this def and save sync resolves paths from its package, so both read here.
      */
@@ -71,6 +72,10 @@ class EmulatorResolver @Inject constructor(
         gameOverride.acceptableLaunchPackage(platformSlug, installedPackages, builtinEnabled)
             ?.let { return emulatorDetector.getByPackage(it) }
         gameOverride.adHocDef(platformSlug)?.let { return it }
+        if (emulatorConfigDao.hasNativeBuild(gameId) == true) {
+            NativeBuildApp.forPlatform(platformSlug)?.takeIf { it.packageName in installedPackages }
+                ?.let { emulatorDetector.getByPackage(it.packageName) }?.let { return it }
+        }
         platformDefault.acceptableLaunchPackage(platformSlug, installedPackages, builtinEnabled)
             ?.let { return emulatorDetector.getByPackage(it) }
         platformDefault.adHocDef(platformSlug)?.let { return it }

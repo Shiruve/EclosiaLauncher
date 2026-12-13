@@ -33,7 +33,10 @@ class PeanutsBuildsFlagTest {
     private val edenDef = EmulatorRegistry.getById("eden")!!
 
     private val gameDao = mockk<GameDao>(relaxed = true)
-    private val emulatorResolver = mockk<EmulatorResolver>()
+    private val emulatorResolver = mockk<EmulatorResolver>(relaxed = true)
+    private val configDao = mockk<EmulatorConfigDao>(relaxed = true) {
+        coEvery { getByGameId(any()) } returns null
+    }
 
     private fun peanutsBuilds(): PeanutsBuilds {
         buildFolder.newFile("game.nup")
@@ -42,7 +45,9 @@ class PeanutsBuildsFlagTest {
         return PeanutsBuilds(
             switchContentReader = SwitchContentReader(
                 mockk {
-                    every { extractTitleIdWithSource(any(), any(), any()) } returns TitleIdResult(builtTitleId, fromBinary = true)
+                    every { extractTitleIdWithSource(any(), any(), any()) } answers {
+                        TitleIdResult(if (firstArg<java.io.File>().name == "foreign.nup") "0100123456780000" else builtTitleId, fromBinary = true)
+                    }
                 }
             ),
             gameDao = gameDao,
@@ -52,17 +57,20 @@ class PeanutsBuildsFlagTest {
             emulatorDetector = mockk {
                 every { installedEmulators } returns MutableStateFlow(listOf(InstalledEmulator(peanutsDef, null, 0)))
             },
-            emulatorConfigDao = mockk<EmulatorConfigDao>(relaxed = true),
+            emulatorConfigDao = configDao,
             preferencesRepository = mockk<UserPreferencesRepository> { every { userPreferences } returns flowOf(prefs) },
             playSessionTracker = dagger.Lazy { mockk<PlaySessionTracker>(relaxed = true) },
-            fileAccessLayer = mockk(relaxed = true)
+            fileAccessLayer = mockk(relaxed = true),
+            pinnedGames = mockk { every { games } returns MutableStateFlow(emptyList()) }
         )
     }
 
     @Test
     fun `a flagged game that now resolves to Eden is written back to 0`() = runTest {
         coEvery { gameDao.getPlayableInPeanutsIds() } returns listOf(builtGameId)
-        coEvery { emulatorResolver.resolveEmulatorForGame(builtGameId, switchPlatformId, "switch") } returns edenDef
+        coEvery { configDao.getByGameId(builtGameId) } returns com.nendo.argosy.data.local.entity.EmulatorConfigEntity(
+            platformId = switchPlatformId, gameId = builtGameId, packageName = edenDef.packageName,
+            displayName = "Eden", coreName = null)
 
         peanutsBuilds().refresh()
 
@@ -89,6 +97,21 @@ class PeanutsBuildsFlagTest {
         peanutsBuilds().refresh()
 
         coVerify(exactly = 0) { gameDao.setPlayableInPeanuts(any(), any()) }
+    }
+
+    @Test
+    fun `build deletion leaves the ROM saves foreign builds and remote library row alone`() = runTest {
+        val subject = peanutsBuilds()
+        val rom = buildFolder.newFile("game.nsp")
+        val save = buildFolder.newFile("progress.sav")
+        val foreign = buildFolder.newFile("foreign.nup")
+        coEvery { gameDao.getById(builtGameId) } returns switchGame()
+        org.junit.Assert.assertTrue(subject.deleteBuildFiles(builtGameId))
+        org.junit.Assert.assertFalse(java.io.File(buildFolder.root, "game.nup").exists())
+        org.junit.Assert.assertTrue(rom.exists())
+        org.junit.Assert.assertTrue(save.exists())
+        org.junit.Assert.assertTrue(foreign.exists())
+        coVerify(exactly = 0) { gameDao.clearLocalPath(any()) }
     }
 
     private fun switchPlatform() = PlatformEntity(

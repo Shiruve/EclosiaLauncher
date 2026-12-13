@@ -40,7 +40,8 @@ class PeanutsBuilds @Inject constructor(
     private val emulatorConfigDao: EmulatorConfigDao,
     private val preferencesRepository: UserPreferencesRepository,
     private val playSessionTracker: dagger.Lazy<PlaySessionTracker>,
-    private val fileAccessLayer: FileAccessLayer
+    private val fileAccessLayer: FileAccessLayer,
+    private val pinnedGames: com.nendo.argosy.data.repository.PinnedGamesRepository
 ) {
     private val scope = SafeCoroutineScope(Dispatchers.IO, TAG)
     private val refreshLock = Mutex()
@@ -48,6 +49,8 @@ class PeanutsBuilds @Inject constructor(
     private val scanner = PeanutsBuildScanner { nup -> switchContentReader.read(nup)?.applicationId }
 
     private val builds = MutableStateFlow<Map<String, List<File>>?>(null)
+    private val _linkedShortcuts = MutableStateFlow<Map<Long, String>>(emptyMap())
+    val linkedShortcuts: kotlinx.coroutines.flow.StateFlow<Map<Long, String>> = _linkedShortcuts
 
     fun start() {
         if (!started.compareAndSet(false, true)) return
@@ -67,6 +70,7 @@ class PeanutsBuilds @Inject constructor(
 
     suspend fun refresh() = withContext(Dispatchers.IO) {
         refreshLock.withLock {
+            emulatorResolver.ensureDetected()
             val apps = installedApps(emulatorDetector.installedEmulators.value.map { it.def.packageName })
             builds.value = if (apps.isEmpty()) {
                 emptyMap()
@@ -106,6 +110,7 @@ class PeanutsBuilds @Inject constructor(
      */
     suspend fun isBuiltForLaunch(game: GameEntity): Boolean = withContext(Dispatchers.IO) {
         val applicationId = peanutsApplicationId(game.titleId) ?: return@withContext false
+        if (pinnedApplicationIds().contains(applicationId)) return@withContext true
         val buildFolder = preferencesRepository.userPreferences.first().peanutsBuildPath
         if (buildFilesFor(game).any { it.extension.equals("nutshell", true) && PeanutsFrontendEntry.read(it) == applicationId }) return@withContext true
         val hasPack = peanutsPackDirs(Environment.getExternalStorageDirectory().absolutePath, buildFolder, applicationId)
@@ -156,16 +161,47 @@ class PeanutsBuilds @Inject constructor(
     }
 
     private suspend fun resolvePlayable(): Set<Long> {
-        val built = builds.value?.keys.orEmpty()
+        val built = builds.value?.keys.orEmpty() + pinnedApplicationIds()
+        val games = gameDao.getWithTitleIdOnPlatforms(switchFamilyPlatforms().map { it.id })
+        val pinned = pinnedGames.games.value.mapNotNull { shortcut ->
+            com.nendo.argosy.data.repository.peanutsShortcutTitleId(shortcut.packageName, shortcut.shortcutId)
+                ?.let { it to shortcut.key }
+        }.toMap()
+        _linkedShortcuts.value = games.mapNotNull { game ->
+            peanutsApplicationId(game.titleId)?.let(pinned::get)?.let { game.id to it }
+        }.toMap()
         if (built.isEmpty()) return emptySet()
-        return gameDao.getWithTitleIdOnPlatforms(switchFamilyPlatforms().map { it.id })
+        return games
             .filter { isBuilt(built, it.platformSlug, it.titleId) }
             .filter { game ->
-                val resolved = emulatorResolver.resolveEmulatorForGame(game.id, game.platformId, game.platformSlug)
-                isPlayableInNativeApp(built, game.platformSlug, game.titleId, resolved?.id)
+                val app = NativeBuildApp.forPlatform(game.platformSlug)
+                val override = emulatorConfigDao.getByGameId(game.id)?.packageName
+                override == null || override == app?.packageName
             }
             .map { it.id }
             .toSet()
+    }
+
+    private fun pinnedApplicationIds(): Set<String> = pinnedGames.games.value.mapNotNull {
+        if (emulatorDetector.installedEmulators.value.none { app -> app.def.packageName == it.packageName }) null
+        else com.nendo.argosy.data.repository.peanutsShortcutTitleId(it.packageName, it.shortcutId)
+    }.toSet()
+
+    /** Removes only scanned build entry files. Never touches dumps, saves or the RomM server.
+     * Private compiled packs must be removed from Peanuts itself. */
+    suspend fun deleteBuildFiles(gameId: Long): Boolean = withContext(Dispatchers.IO) {
+        val game = gameDao.getById(gameId) ?: return@withContext false
+        val files = buildFilesFor(game)
+        if (files.isEmpty()) return@withContext false
+        val applicationId = game.titleId?.let { NativeBuildApp.forPlatform(game.platformSlug)?.applicationId(it) }
+            ?: return@withContext false
+        val deleted = files.map { file -> !file.exists() || (isNativeBuildFile(file) && file.isFile &&
+            switchContentReader.read(file)?.applicationId == applicationId && file.delete()) }.all { it }
+        if (game.localPath in files.map { it.absolutePath } && game.localPath?.let { File(it).exists() } == false) {
+            gameDao.clearLocalPath(gameId)
+        }
+        refresh()
+        deleted
     }
 
     private suspend fun publish(playable: Set<Long>) {

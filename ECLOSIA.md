@@ -15,15 +15,15 @@ Le code Kotlin conserve le namespace amont ; l’application installée utilise
 - Stockage et sauvegardes Peanuts Native avec RomM.
 - Double écran adapté à la console de l’utilisateur.
 
-## Changements de a0.0.1-06
+## Changements de a0.0.1-07Raccourcis Android modernes avec confirmation, dossier JoiPlay, rapprochement Peanutspar identifiant avec les entrées RomM, priorité au build natif sauf choix propre au jeu.Badge BUILD et suppression confirmée des fichiers .nup/.nutshell accessibles ; les packsprivés restent gérés depuis Peanuts. Menu latéral et contextuel, quatre tris persistants,réglage direct des lignes. Corrige également la compilation ScreenScraper de a06.L’objectif de reproduction Cocoon à 90 % reste ouvert : voir`docs/cocoon-coverage.md` pour les écarts et les parcours de validation physique.## Changements de a0.0.1-06 (compilation échouée, inclus dans a07)
 
-Correctif Artwork des six onglets et v�rification ScreenScraper via ssuserInfos.php.
-Premiers ajustements visuels depuis le relev� Cocoon : Nunito libre, coins lumineux,
-dock circulaire et retour dans les dossiers. Le fond configurable du th�me est utilis�
-par la biblioth�que. Les polices personnalis�es restent prioritaires.
-La reproduction compl�te des menus et r�glages n�est pas achev�e ; voir
-`docs/cocoon-observation.md`. Aucun APK modifi� de Cocoon ni cl� de d�veloppeur
-Cocoon n�est utilis�. Connexion r�elle ScreenScraper et affichage a06 � valider.
+Correctif Artwork des six onglets et vérification ScreenScraper via ssuserInfos.php.
+Premiers ajustements visuels depuis le relevé Cocoon : Nunito libre, coins lumineux,
+dock circulaire et retour dans les dossiers. Le fond configurable du thème est utilisé
+par la bibliothèque. Les polices personnalisées restent prioritaires.
+La reproduction complète des menus et réglages n’est pas achevée ; voir
+`docs/cocoon-observation.md`. Aucun APK modifié de Cocoon ni clé de développeur
+Cocoon n’est utilisé. Connexion réelle ScreenScraper et affichage a06 à valider.
 
 ## Changements de a0.0.1-05
 

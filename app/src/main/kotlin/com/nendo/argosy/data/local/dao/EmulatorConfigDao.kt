@@ -23,6 +23,8 @@ data class PlatformGameTargetCount(
 
 @Dao
 interface EmulatorConfigDao {
+    @Query("SELECT playableInPeanuts FROM games WHERE id = :gameId")
+    suspend fun hasNativeBuild(gameId: Long): Boolean?
 
     @Query("SELECT * FROM emulator_configs WHERE gameId = :gameId LIMIT 1")
     suspend fun getByGameId(gameId: Long): EmulatorConfigEntity?

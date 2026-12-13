@@ -55,6 +55,8 @@ private fun eclosiaPalette(): EclosiaPalette {
         c.muted, c.selectedSurface)
 }
 
+private enum class BrowserMenu { MAIN, TILE, SORT, ROWS, REMOVE_SHORTCUT, DELETE_BUILD }
+
 @Composable
 fun EclosiaBrowserScreen(
     onGameSelect: (Long) -> Unit, onSearch: () -> Unit,
@@ -80,15 +82,19 @@ fun EclosiaBrowserScreen(
     val dock by viewModel.dock.collectAsState()
     val selected = state.tiles.getOrNull(focus)
     val rows = state.rows
+    var menu by remember { mutableStateOf<BrowserMenu?>(null) }
+    var menuTile by remember { mutableStateOf<EclosiaTile?>(null) }
+    val showContext: () -> Unit = { menuTile = selected; if (selected != null) menu = BrowserMenu.TILE }
     val openTile: (Int) -> Unit = { index ->
         viewModel.select(index)
-        state.tiles.getOrNull(index)?.let { if (it.packageName != null) viewModel.launchApp(it.packageName) else if (it.game) onGameSelect(it.id) else viewModel.openPlatform(it.id) }
+        state.tiles.getOrNull(index)?.let { if (it.shortcutKey != null) viewModel.launchShortcut(it.shortcutKey) else if (it.packageName != null) viewModel.launchApp(it.packageName) else if (it.game) onGameSelect(it.id) else viewModel.openPlatform(it.id) }
     }
     val openDock: (Int) -> Unit = { index ->
         when (index) { 0, 1, 2, 3 -> viewModel.showSection(index); 4 -> onDownloads(); 5 -> onSearch(); 6 -> onSettings() }
     }
     val currentOpenTile by rememberUpdatedState(openTile)
     val currentOpenDock by rememberUpdatedState(openDock)
+    val currentShowContext by rememberUpdatedState(showContext)
     val handler = remember(viewModel, onDrawerToggle, rows) {
         object : InputHandler {
             override fun onLeft(): InputResult { if (viewModel.dock.value != null) viewModel.focusDock(-1) else viewModel.moveColumn(-1, rows); return InputResult.HANDLED }
@@ -105,7 +111,10 @@ fun EclosiaBrowserScreen(
                 return InputResult.HANDLED
             }
             override fun onBack(): InputResult = if (viewModel.back()) InputResult.HANDLED else InputResult.UNHANDLED
-            override fun onMenu(): InputResult { onDrawerToggle(); return InputResult.HANDLED }
+            override fun onMenu(): InputResult { menu = BrowserMenu.MAIN; return InputResult.HANDLED }
+            override fun onContextMenu(): InputResult { currentShowContext(); return InputResult.HANDLED }
+            override fun onLongConfirm(): InputResult { currentShowContext(); return InputResult.HANDLED }
+            override fun onSecondaryAction(): InputResult { menu = BrowserMenu.SORT; return InputResult.HANDLED }
             override fun onNextSection(): InputResult { viewModel.cycleSection(1); return InputResult.HANDLED }
             override fun onPrevSection(): InputResult { viewModel.cycleSection(-1); return InputResult.HANDLED }
         }
@@ -122,13 +131,66 @@ fun EclosiaBrowserScreen(
     BackHandler(state.platformTitle != null || state.section != 0) { viewModel.back() }
     val owner = remember(viewModel) { SlotOwner.of("eclosia-browser", viewModel) }
     PresentOnCompanion(owner, PresentationSlot.EclosiaBrowser(selected))
-    EclosiaBrowserContent(state, focus, dock, openTile, openDock, onBack = { viewModel.back(); Unit })
+    EclosiaBrowserContent(state, focus, dock, openTile, openDock, onBack = { viewModel.back(); Unit },
+        onMenu = { menu = BrowserMenu.MAIN }, onContext = showContext, onSort = { menu = BrowserMenu.SORT })
+    menu?.let { active ->
+        val tile = menuTile
+        val labels = when (active) {
+            BrowserMenu.MAIN -> listOf(R.string.library_apps_title, R.string.eclosia_all, R.string.eclosia_favorites,
+                R.string.eclosia_search, R.string.eclosia_sort, R.string.eclosia_grid, R.string.eclosia_settings).map { stringResource(it) }
+            BrowserMenu.SORT -> listOf(R.string.eclosia_sort_name, R.string.eclosia_sort_recent, R.string.eclosia_sort_playtime, R.string.eclosia_sort_added).map { stringResource(it) }
+            BrowserMenu.ROWS -> (2..6).map { stringResource(R.string.eclosia_rows_count, it) }
+            BrowserMenu.REMOVE_SHORTCUT, BrowserMenu.DELETE_BUILD -> listOf(stringResource(android.R.string.cancel),
+                stringResource(if (active == BrowserMenu.DELETE_BUILD) R.string.eclosia_build_files_delete else R.string.eclosia_shortcut_remove))
+            BrowserMenu.TILE -> buildList {
+                add(stringResource(R.string.eclosia_open))
+                if (tile?.game == true) add(stringResource(R.string.eclosia_favorite_toggle))
+                if (tile?.game == true && tile.nativeBuild) add(stringResource(R.string.eclosia_build_files_delete))
+                if (tile?.shortcutKey != null) add(stringResource(R.string.eclosia_shortcut_remove))
+            }
+        }
+        val title = when (active) {
+            BrowserMenu.TILE -> tile?.title.orEmpty()
+            BrowserMenu.DELETE_BUILD -> stringResource(R.string.eclosia_build_files_warning)
+            BrowserMenu.REMOVE_SHORTCUT -> stringResource(R.string.eclosia_shortcut_remove_warning)
+            BrowserMenu.SORT -> stringResource(R.string.eclosia_sort)
+            BrowserMenu.ROWS -> stringResource(R.string.eclosia_grid)
+            else -> stringResource(R.string.eclosia_menu)
+        }
+        key(active) { EclosiaActionsMenu(title, if (active == BrowserMenu.TILE) tile else null, labels, onSelect = { index ->
+            menu = null
+            when (active) {
+                BrowserMenu.MAIN -> when (index) {
+                    0 -> viewModel.showSection(3); 1 -> viewModel.showSection(1); 2 -> viewModel.showSection(2)
+                    3 -> onSearch(); 4 -> menu = BrowserMenu.SORT; 5 -> menu = BrowserMenu.ROWS; 6 -> onSettings()
+                }
+                BrowserMenu.SORT -> viewModel.sortBy(BrowserSort.entries[index])
+                BrowserMenu.ROWS -> viewModel.setRows(index + 2)
+                BrowserMenu.REMOVE_SHORTCUT -> if (index == 1) tile?.shortcutKey?.let(viewModel::removeShortcut)
+                BrowserMenu.DELETE_BUILD -> if (index == 1 && tile != null) viewModel.deleteBuildFiles(tile.id)
+                BrowserMenu.TILE -> if (tile != null) {
+                    when {
+                        index == 0 -> when {
+                            tile.game -> onGameSelect(tile.id)
+                            tile.shortcutKey != null -> viewModel.launchShortcut(tile.shortcutKey)
+                            tile.packageName != null -> viewModel.launchApp(tile.packageName)
+                            else -> viewModel.openPlatform(tile.id)
+                        }
+                        tile.game && index == 1 -> viewModel.toggleFavorite(tile.id)
+                        tile.game && tile.nativeBuild -> menu = BrowserMenu.DELETE_BUILD
+                        tile.shortcutKey != null -> menu = BrowserMenu.REMOVE_SHORTCUT
+                    }
+                }
+            }
+        }, onDismiss = { menu = null }) }
+    }
 }
 
 @Composable
 internal fun EclosiaBrowserContent(
     state: EclosiaBrowserState, focus: Int, dock: Int?,
-    openTile: (Int) -> Unit, openDock: (Int) -> Unit, onBack: () -> Unit = {}
+    openTile: (Int) -> Unit, openDock: (Int) -> Unit, onBack: () -> Unit = {},
+    onMenu: () -> Unit = {}, onContext: () -> Unit = {}, onSort: () -> Unit = {}
 ) {
     val paint = eclosiaPalette()
     val rows = state.rows
@@ -159,6 +221,8 @@ internal fun EclosiaBrowserContent(
                     }
                     Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold,
                         color = paint.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Spacer(Modifier.weight(1f))
+                    Icon(Icons.Rounded.Sort, stringResource(R.string.eclosia_sort), Modifier.size(Dimens.iconXl).clickableNoFocus(onClick = onSort), tint = paint.ink)
                 }
             }
             val gridSpacing = DimensionTokens.Layout.eclosiaGridSpacing.dp.scaled()
@@ -186,11 +250,21 @@ internal fun EclosiaBrowserContent(
                                         stringResource(if (tile.installed) R.string.eclosia_installed else R.string.eclosia_cloud),
                                         Modifier.align(Alignment.BottomEnd).background(paint.white, RoundedCornerShape(Dimens.radiusPill)).padding(Dimens.spacingXs).size(Dimens.iconSm), tint = paint.purple)
                                     if (focus == index && dock == null) EclosiaFocusCorners(Modifier.matchParentSize())
+                                    if (tile.nativeBuild) Text(stringResource(R.string.eclosia_build_badge),
+                                        Modifier.align(Alignment.TopEnd).background(paint.paper, RoundedCornerShape(Dimens.radiusSm)).padding(Dimens.spacingXs),
+                                        color = paint.purple, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
                                 }
                             }
                         }
                     }
                 }
+            }
+            Row(Modifier.fillMaxWidth().padding(top = Dimens.spacingXs), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(stringResource(R.string.eclosia_sort_hint), color = paint.muted,
+                    modifier = Modifier.clickableNoFocus(onClick = onSort), style = MaterialTheme.typography.labelMedium)
+                Text(stringResource(R.string.eclosia_options_hint), color = paint.ink,
+                    modifier = Modifier.clickableNoFocus(onClick = onContext), style = MaterialTheme.typography.labelMedium)
+                Icon(Icons.Rounded.Menu, stringResource(R.string.eclosia_menu), Modifier.size(Dimens.iconMd).clickableNoFocus(onClick = onMenu), tint = paint.ink)
             }
             Surface(shape = RoundedCornerShape(Dimens.radiusPill), color = paint.white, shadowElevation = Dimens.spacingXs,
                 modifier = Modifier.padding(top = Dimens.spacingSm).widthIn(max = DimensionTokens.Layout.eclosiaDock.dp.scaled() * EclosiaBrowserViewModel.DOCK_COUNT + Dimens.spacingXs * (EclosiaBrowserViewModel.DOCK_COUNT + 1)).fillMaxWidth()) {

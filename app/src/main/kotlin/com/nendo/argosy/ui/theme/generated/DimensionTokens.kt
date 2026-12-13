@@ -67,6 +67,8 @@ object DimensionTokens {
         const val eclosiaFocusGlow = 18
         const val eclosiaFocusStroke = 5
         const val eclosiaGridSpacing = 20
+        const val eclosiaMenuWidth = 380
+        const val eclosiaMenuPreview = 96
         const val gameCardWidth = 180
         const val gameCardHeight = 240
         const val coverPanelWidth = 108
