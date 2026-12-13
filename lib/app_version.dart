@@ -6,7 +6,7 @@
 /// there, and a release candidate read through package_info would look like
 /// the release and never be offered it. Kept in step with `pubspec.yaml` by
 /// `test_pure/app_version_test.dart`: change both together.
-const String appVersion = '0.0.1-alpha.10';
+const String appVersion = '0.0.1-alpha.11';
 
 /// Public delivery label used by Eclosia APKs and releases.
-const String appVersionLabel = 'a0.0.1-10';
+const String appVersionLabel = 'a0.0.1-11';

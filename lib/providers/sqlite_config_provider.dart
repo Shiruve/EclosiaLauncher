@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:io';
 
+import '../eclosia/library_entry.dart' show mergeLibrarySystems;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:file_picker/file_picker.dart';
@@ -167,7 +169,18 @@ class SqliteConfigProvider extends ChangeNotifier with WidgetsBindingObserver {
 
   // Getters
   ConfigModel get config => _config;
-  List<SystemModel> get detectedSystems => _detectedSystems;
+  Map<String, int> _remoteLibraryPlatforms = {};
+  void setRemoteLibraryPlatforms(Map<String, int> platforms) {
+    if (mapEquals(platforms, _remoteLibraryPlatforms)) return;
+    _remoteLibraryPlatforms = Map.of(platforms);
+    notifyListeners();
+  }
+
+  List<SystemModel> get detectedSystems => mergeLibrarySystems(
+    _detectedSystems,
+    _availableSystems,
+    _remoteLibraryPlatforms,
+  );
 
   /// Detected systems excluding virtual aggregate groups (e.g. 'all',
   /// 'favorites', 'collections'), which are not real systems and would inflate
@@ -223,13 +236,13 @@ class SqliteConfigProvider extends ChangeNotifier with WidgetsBindingObserver {
   bool get hasRomFolders => _config.romFolders.isNotEmpty;
   bool get hasRomFolder => _config.romFolders.isNotEmpty; // Compatibility
   String? get romFolder => _config.romFolder; // Compatibility
-  bool get hasDetectedSystems => _detectedSystems.isNotEmpty;
+  bool get hasDetectedSystems => detectedSystems.isNotEmpty;
   bool get initialized => _initialized;
   bool get isFullscreen => _config.isFullscreen;
   bool get hasAllFilesAccess => _hasAllFilesAccess;
   Set<String> get hiddenSystemFolders => _hiddenSystems;
 
-  List<SystemModel> get visibleDetectedSystems => _detectedSystems
+  List<SystemModel> get visibleDetectedSystems => detectedSystems
       .where((s) => !_hiddenSystems.contains(s.folderName))
       .toList();
 

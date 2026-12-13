@@ -5,8 +5,8 @@
 - Repository: Shiruve/EclosiaLauncher. This branch is `eclosia-neostation`; `main` and `legacy/argosy-a0.0.1-08` preserve the Argosy version.
 - Version source: `version.properties`, a0.0.1-XX; one increment per prompt delivery, never per internal compile attempt. Android versionCode is `androidVersionCodeOffset + build`, with offset 3000000 to update the actually published Argosy a08 APK (3000008). Never reset it to the label/build number or upstream NeoStation's 3002. Disable Flutter's additional ABI version-code multiplier.
 - Keep `fr.eclosia.launcher` and the existing Eclosia signing certificate for updates. Never publish a debug-signed release. Preserve upstream GPL and credits.
-- Main Flutter engine/library belongs on the lower panel by default; secondary presentation/interactive details on the upper panel. Cross-engine actions must carry the current selection/session identity and reject duplicates/stale targets.
-- Keep game art separate by type; never use the first screenshot as a hero. Preserve original icon borders and the dotted backdrop. Official/user-provided art only.
+- Use the standard NeoStation screens, themes, lists, grids, controller navigation and secondary presentation. The user abandoned the Cocoon recreation in alpha 11. Do not restore the EclosiaHome/Stage UI or force the old lower-library layout. Screen swapping remains a normal NeoStation setting.
+- Integrate RomM rows into real platform folders, not into SQLite as fake installed files. A modal game page offers play/download/delete-local actions. Never delete server files or saves. Native nup/nutshell builds retain priority when associated. Keep artwork types separate and use official/user-provided images.
 - Do not claim physical integration, save synchronization or 90% Cocoon reproduction without evidence. Private Peanuts packs are not equivalent to accessible nup/nutshell files.
 - After launching a build, open its actual job visibly and STOP. No polling, monitoring, notification or follow-up automation. User returns when done.
 

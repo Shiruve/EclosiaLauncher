@@ -1190,7 +1190,6 @@ Future<void> subDisplay() async {
 
   runApp(
     SecondaryScreen(
-      eclosiaPresentation: true,
       initialThemeName: initThemeName,
       initialUse12HourClock: initUse12HourClock,
     ),

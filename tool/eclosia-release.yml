@@ -66,6 +66,7 @@ jobs:
         run: >-
           flutter test --no-pub --concurrency=2
           test/eclosia_library_test.dart
+          test/romm_library_overlay_test.dart
           test/app_locale_test.dart
           test/peanuts_native_launch_args_test.dart
           test/secondary_display_state_test.dart

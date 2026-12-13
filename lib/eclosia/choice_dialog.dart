@@ -3,7 +3,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../utils/gamepad_nav.dart';
 import '../services/gamepad/gamepad_navigation_manager.dart';
-import 'visuals.dart';
 
 class EclosiaChoiceDialog extends StatefulWidget {
   final String title;
@@ -77,9 +76,7 @@ class _EclosiaChoiceDialogState extends State<EclosiaChoiceDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    backgroundColor: EclosiaStyle.surface,
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20.r)),
-    title: Text(widget.title, style: const TextStyle(color: EclosiaStyle.ink)),
+    title: Text(widget.title),
     content: SizedBox(
       width: 350.w,
       height: 280.h,
@@ -94,13 +91,13 @@ class _EclosiaChoiceDialogState extends State<EclosiaChoiceDialog> {
             alignment: Alignment.centerLeft,
             decoration: BoxDecoration(
               color: _focus == index
-                  ? EclosiaStyle.focus.withValues(alpha: 0.2)
+                  ? Theme.of(context).colorScheme.primaryContainer
                   : Colors.transparent,
               borderRadius: BorderRadius.circular(10.r),
             ),
             child: Text(
               widget.choices[index],
-              style: TextStyle(color: EclosiaStyle.ink, fontSize: 14.sp),
+              style: TextStyle(fontSize: 14.sp),
             ),
           ),
         ),

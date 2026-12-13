@@ -1,7 +1,4 @@
 import 'dart:async';
-
-import '../../eclosia/stage.dart';
-
 import 'dart:io';
 
 import 'package:neostation/services/preview_video_source.dart';
@@ -39,7 +36,6 @@ class SecondaryScreen extends StatefulWidget {
     super.key,
     this.initialThemeName,
     this.initialUse12HourClock = false,
-    this.eclosiaPresentation = false,
   });
 
   /// Theme name read from the database by this engine's entrypoint, used until
@@ -51,7 +47,6 @@ class SecondaryScreen extends StatefulWidget {
   /// entrypoint, used for the Now Playing corner clock until the main engine
   /// pushes its own value.
   final bool initialUse12HourClock;
-  final bool eclosiaPresentation;
 
   @override
   State<SecondaryScreen> createState() => _SecondaryScreenState();
@@ -1010,7 +1005,6 @@ class _SecondaryScreenState extends State<SecondaryScreen> {
             ),
             home: Builder(
               builder: (context) {
-                if (widget.eclosiaPresentation) return const EclosiaStage();
                 // Capture a context from under this MaterialApp's Localizations
                 // so the _buildXxx helpers can resolve AppLocale strings.
                 _l10nContext = context;

@@ -74,6 +74,13 @@ extension _SecondaryDisplay on _SystemGamesListState {
   /// Orchestrates background tasks triggered by game selection changes.
   void _performBackgroundOperationsForSelectedGame({bool force = false}) {
     if (_selectedGame == null || !mounted) return;
+    unawaited(_loadRommNextPage());
+    if (_selectedGame is RommLibraryGame) {
+      _resetVideoState();
+      _updateBackground(_selectedGame!);
+      _updateSecondaryDisplay(_selectedGame!);
+      return;
+    }
 
     // Folder rows have no media/preview to resolve. Clear the primary preview
     // AND the secondary display, otherwise the second screen keeps showing the

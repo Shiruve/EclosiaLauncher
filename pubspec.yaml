@@ -15,7 +15,7 @@ workspace:
   - packages/gamepads_windows
   - packages/sub_screen
 
-version: 0.0.1-alpha.10+3000010
+version: 0.0.1-alpha.11+3000011
 
 environment:
   sdk: '>=3.13.0 <4.0.0'
@@ -112,37 +112,7 @@ flutter_launcher_icons:
 
 flutter:
   uses-material-design: true
-  fonts:
-    - family: EclosiaNunito
-      fonts:
-        - asset: assets/eclosia/fonts/nunito.ttf
   assets:
-    - assets/eclosia/platforms/android/
-    - assets/eclosia/platforms/dreamcast/
-    - assets/eclosia/platforms/gamegear/
-    - assets/eclosia/platforms/gb/
-    - assets/eclosia/platforms/gba/
-    - assets/eclosia/platforms/gbc/
-    - assets/eclosia/platforms/gc/
-    - assets/eclosia/platforms/genesis/
-    - assets/eclosia/platforms/mastersystem/
-    - assets/eclosia/platforms/n3ds/
-    - assets/eclosia/platforms/n64/
-    - assets/eclosia/platforms/nds/
-    - assets/eclosia/platforms/nes/
-    - assets/eclosia/platforms/ps2/
-    - assets/eclosia/platforms/ps3/
-    - assets/eclosia/platforms/psp/
-    - assets/eclosia/platforms/psvita/
-    - assets/eclosia/platforms/psx/
-    - assets/eclosia/platforms/rpgmaker/
-    - assets/eclosia/platforms/saturn/
-    - assets/eclosia/platforms/snes/
-    - assets/eclosia/platforms/steam/
-    - assets/eclosia/platforms/switch/
-    - assets/eclosia/platforms/wii/
-    - assets/eclosia/platforms/wiiu/
-    - assets/eclosia/platforms/windows/
     - assets/images/
     - assets/images/logos/
     - assets/images/neosync/

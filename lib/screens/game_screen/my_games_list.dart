@@ -23,6 +23,11 @@ import 'dart:io';
 import 'dart:async';
 import 'dart:math';
 
+import '../../models/romm_library_game.dart';
+import '../../providers/romm_library_provider.dart';
+import '../../providers/romm_provider.dart';
+import 'romm_game_dialog.dart';
+
 import '../../services/android_games_service.dart';
 
 import '../../services/game_service.dart';
@@ -121,6 +126,51 @@ class _SystemGamesListState extends State<SystemGamesList> {
 
   // Dataset management.
   List<GameModel> _games = [];
+  RommLibraryProvider? _rommLibrary;
+  String _rommConnection = '';
+  bool _rommReloadPending = false;
+  bool _rommPaging = false;
+
+  void _onRommConnectionChanged() {
+    final romm = _rommLibrary?.romm;
+    final signature =
+        '${romm?.serverUrl}|${romm?.username}|${romm?.idEpoch}|${romm?.isConnected}';
+    if (!mounted || signature == _rommConnection) return;
+    _rommConnection = signature;
+    if (_isLoadingGames) {
+      _rommReloadPending = true;
+    } else {
+      unawaited(_loadGames());
+    }
+  }
+
+  void _onRommArtwork() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      setState(() => _artworkVersion++);
+      _performBackgroundOperationsForSelectedGame(force: true);
+    });
+    WidgetsBinding.instance.scheduleFrame();
+  }
+
+  Future<void> _loadRommNextPage() async {
+    final library = _rommLibrary;
+    if (library == null ||
+        !library.hasMore ||
+        _rommPaging ||
+        _isLoadingGames ||
+        _selectedGameIndex < _games.length - 8) {
+      return;
+    }
+    _rommPaging = true;
+    try {
+      await library.fetchMore();
+      if (mounted) await _loadGames();
+    } finally {
+      _rommPaging = false;
+    }
+  }
+
   bool _lastIgnoreArticles = false;
 
   bool get _ignoreArticles => _configProvider.config.ignoreArticlesInGameSort;
@@ -224,7 +274,7 @@ class _SystemGamesListState extends State<SystemGamesList> {
     }
 
     final entries = buildRomLevel(
-      games: _allGames,
+      games: _allGames.where((game) => game is! RommLibraryGame).toList(),
       rootFolders: _subfolderRoots,
       currentRelPath: _currentRelPath,
       ignoreArticles: _ignoreArticles,
@@ -246,7 +296,11 @@ class _SystemGamesListState extends State<SystemGamesList> {
     _folderPlaceholders
       ..clear()
       ..addAll(placeholders);
-    return [...placeholders, ...games];
+    return [
+      ...placeholders,
+      ...games,
+      if (_currentRelPath.isEmpty) ..._allGames.whereType<RommLibraryGame>(),
+    ];
   }
 
   /// Rebuilds [_games] for [_currentRelPath] and anchors focus at the top.
@@ -458,6 +512,17 @@ class _SystemGamesListState extends State<SystemGamesList> {
   void initState() {
     super.initState();
     _fileProvider = widget.fileProvider;
+    final romm = context.read<RommProvider?>();
+    if (romm != null &&
+        !SystemFolderNames.isAggregate(widget.system.folderName) &&
+        widget.system.folderName != 'music' &&
+        !SystemFolderNames.isAndroidApps(widget.system.folderName)) {
+      _rommLibrary = RommLibraryProvider(romm, widget.system)
+        ..addListener(_onRommArtwork);
+      _rommConnection =
+          '${romm.serverUrl}|${romm.username}|${romm.idEpoch}|${romm.isConnected}';
+      romm.addListener(_onRommConnectionChanged);
+    }
     _backButtonFocusNode = FocusNode(skipTraversal: true);
     // Collection loads read cached smart matches before their first await.
     _collectionsProvider = context.read<CollectionsProvider>();
@@ -615,6 +680,9 @@ class _SystemGamesListState extends State<SystemGamesList> {
 
   @override
   void dispose() {
+    _rommLibrary?.romm.removeListener(_onRommConnectionChanged);
+    _rommLibrary?.removeListener(_onRommArtwork);
+    _rommLibrary?.dispose();
     // Detach listeners before disposal.
     _collectionsProvider.removeListener(_onCollectionsUpdated);
     _configProvider.removeListener(_onConfigChanged);

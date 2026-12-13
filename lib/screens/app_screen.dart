@@ -25,7 +25,6 @@ import 'retro_achievements_screen/ra_content.dart';
 import 'settings_screen/new_settings_screen.dart';
 import 'saves_screen/saves_tab.dart';
 import 'romm_screen/romm_tab.dart';
-import '../eclosia/home.dart';
 import 'game_screen/android_apps/android_apps_grid.dart';
 
 import 'package:neostation/services/game_service.dart';
@@ -40,8 +39,7 @@ import 'dart:io';
 /// Coordinates the lifecycle of main features including the System library,
 /// Cloud Sync, Achievements, RomM, and Global Settings.
 class AppScreen extends StatefulWidget {
-  final bool eclosia;
-  const AppScreen({super.key, this.eclosia = false});
+  const AppScreen({super.key});
 
   @override
   AppScreenState createState() => AppScreenState();
@@ -670,9 +668,6 @@ class AppScreenState extends State<AppScreen> with WidgetsBindingObserver {
     return Consumer2<SqliteConfigProvider, ThemeProvider>(
       builder: (context, configProvider, themeProvider, child) {
         _ensureSelectedTabVisible(configProvider.config);
-        if (widget.eclosia && _selectedTabIndex == AppTabs.systems) {
-          return const EclosiaHome();
-        }
 
         return PopScope(
           canPop: false, // Intercept hardware back button to maintain app flow.

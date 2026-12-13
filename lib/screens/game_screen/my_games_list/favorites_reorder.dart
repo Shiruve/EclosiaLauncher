@@ -27,6 +27,7 @@ part of '../my_games_list.dart';
 extension _FavoritesReorder on _SystemGamesListState {
   /// Toggles the 'favorite' status for the selected game.
   Future<void> _toggleFavorite() async {
+    if (_selectedGame is RommLibraryGame) return;
     if (_selectedGame == null) return;
     if (_isFolderEntry(_selectedGame)) return;
 

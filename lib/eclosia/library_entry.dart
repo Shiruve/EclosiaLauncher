@@ -12,6 +12,24 @@ String canonicalPlatform(String value) => switch (value.toLowerCase()) {
   _ => value.toLowerCase(),
 };
 
+/// Adds only known remote-only platforms and preserves the local list identity
+/// when no card needs adding, as NeoStation's view caches expect.
+List<SystemModel> mergeLibrarySystems(
+  List<SystemModel> local,
+  List<SystemModel> available,
+  Map<String, int> remoteCounts,
+) {
+  final folders = local.map((s) => s.folderName).toSet();
+  final remote = <SystemModel>[];
+  for (final system in available) {
+    final count = remoteCounts[canonicalPlatform(system.folderName)] ?? 0;
+    if (count > 0 && folders.add(system.folderName)) {
+      remote.add(system.copyWith(detected: true, romCount: count));
+    }
+  }
+  return remote.isEmpty ? local : [...local, ...remote];
+}
+
 String? nativeTitleId(String? raw) {
   final id = raw?.trim().toUpperCase();
   if (id == null || !RegExp(r'^01[0-9A-F]{14}$').hasMatch(id)) return null;

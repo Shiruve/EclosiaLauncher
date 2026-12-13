@@ -6,6 +6,8 @@ import 'package:neostation/widgets/music_notification_listener.dart';
 import 'package:neostation/widgets/romm_upload_notification_listener.dart';
 import 'package:neostation/widgets/scraping_notification_listener.dart';
 
+import '../widgets/romm_systems_binding.dart';
+
 class MainScreen extends StatelessWidget {
   const MainScreen({super.key});
 
@@ -15,7 +17,9 @@ class MainScreen extends StatelessWidget {
       key: context.read<MenuAppProvider>().scaffoldKey,
       body: ScrapingNotificationListener(
         child: RommUploadNotificationListener(
-          child: MusicNotificationListener(child: AppScreen(eclosia: true)),
+          child: RommSystemsBinding(
+            child: MusicNotificationListener(child: AppScreen()),
+          ),
         ),
       ),
     );

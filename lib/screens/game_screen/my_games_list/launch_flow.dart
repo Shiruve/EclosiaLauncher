@@ -154,7 +154,7 @@ extension _LaunchFlow on _SystemGamesListState {
   }
 
   /// Orchestrates the complex sequence for launching a game through an external emulator.
-  Future<void> _selectCurrentGame() async {
+  Future<void> _selectCurrentGame({bool bypassRommSheet = false}) async {
     if (_selectedGame == null) return;
 
     // Subfolder navigation: activating a folder row descends into it.
@@ -164,6 +164,27 @@ extension _LaunchFlow on _SystemGamesListState {
     }
 
     // Special handling for the Integrated Music Player.
+    final library = _rommLibrary;
+    final remoteEntry = library?.entryFor(_selectedGame);
+    if (!bypassRommSheet && library != null && remoteEntry?.remote != null) {
+      final local = await RommGameDialog.show(
+        context,
+        entry: remoteEntry!,
+        library: library,
+        config: _configProvider,
+        images: _fileProvider,
+        reload: _loadGames,
+      );
+      if (local != null && mounted) {
+        rebuild(() {
+          _selectedGame = local;
+        });
+        await _selectCurrentGame(bypassRommSheet: true);
+      }
+      return;
+    }
+    if (_selectedGame is RommLibraryGame) return;
+
     if (widget.system.folderName == 'music') {
       final service = MusicPlayerService();
       final isPlaying = service.isPlaying;

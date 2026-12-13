@@ -61,6 +61,7 @@ extension _DataLoading on _SystemGamesListState {
   Future<void> _loadGames() async {
     if (!mounted) return;
     if (_isLoadingGames) {
+      if (_rommLibrary != null) _rommReloadPending = true;
       if (SystemFolderNames.isCollection(widget.system.folderName)) {
         _pendingCollectionRefresh = true;
       }
@@ -74,7 +75,7 @@ extension _DataLoading on _SystemGamesListState {
     }
 
     try {
-      final List<GameModel> games;
+      List<GameModel> games;
       try {
         games = await GameService.loadGamesForSystem(
           widget.system,
@@ -87,6 +88,15 @@ extension _DataLoading on _SystemGamesListState {
       }
       _collectionLoadFailed = false;
       if (!mounted) return;
+      if (_rommLibrary != null) games = await _rommLibrary!.merge(games);
+      if (!mounted) return;
+      if (_rommLibrary?.error != null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(AppLocale.rommErrorLoadFailed.getString(context)),
+          ),
+        );
+      }
 
       // Resolve the per-system "Show Subfolders" setting (fresh source of truth).
       // The global General-settings toggle stamps every system's value, so we
@@ -240,6 +250,10 @@ extension _DataLoading on _SystemGamesListState {
       if (mounted) {
         rebuild(() => _isLoading = false);
         _isLoadingGames = false;
+        if (_rommReloadPending && !_isNavigatingBack) {
+          _rommReloadPending = false;
+          unawaited(_loadGames());
+        }
         if (_pendingCollectionRefresh &&
             !_deferFavoriteReseat &&
             !_isNavigatingBack) {

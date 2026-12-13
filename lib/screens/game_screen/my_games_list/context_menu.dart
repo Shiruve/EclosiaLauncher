@@ -37,6 +37,10 @@ extension _ContextMenu on _SystemGamesListState {
   Future<void> _showGameOptions() async {
     final game = _selectedGame;
     if (game == null) return;
+    if (game is RommLibraryGame) {
+      await _selectCurrentGame();
+      return;
+    }
     if (_isFolderEntry(game)) return;
     if (widget.system.folderName == 'music') {
       await _toggleFavorite();
