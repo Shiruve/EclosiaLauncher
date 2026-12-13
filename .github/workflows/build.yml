@@ -1,49 +1,26 @@
-name: Eclosia checks
+name: Eclosia Flutter checks
 
 on:
-  workflow_dispatch:
   pull_request:
-    branches: [main]
+    branches: [eclosia-neostation]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
-concurrency:
-  group: eclosia-checks-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
-  android:
+  checks:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y clang libgtk-3-dev libx11-dev libxi-dev
+      - uses: subosito/flutter-action@v2
         with:
-          submodules: recursive
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '21'
-      - uses: android-actions/setup-android@v3
-        with:
-          cmdline-tools-version: '15859902'
-          packages: 'platform-tools platforms;android-35 build-tools;35.0.0 cmake;3.22.1 ndk;27.0.12077973'
-          log-accepted-android-sdk-licenses: false
-      - uses: gradle/actions/setup-gradle@v4
-      - name: Validate version
-        run: python3 scripts/eclosia-version.py
-      - name: Build and test update flow
-        run: |
-          chmod +x gradlew
-          ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest :app:testDebugUnitTest --tests '*EclosiaVersionTest' --tests '*UpdatePromptRulesTest' --tests '*UpdateApkFilesTest' --tests '*UpdateApkSelectionTest' --tests '*PrivilegedAccessRulesTest' --tests '*NavAvailabilityTest' --tests '*EclosiaBrowserTest' --tests '*ArtworkDelegateTest' --tests '*GameArtIndexTest' --tests '*ScreenScraperArtTest' --tests '*MetadataProvidersFocusTest' --tests '*ArtPickerConfigTest' -PallAbis -Pandroid.injected.build.abi=x86_64 --console=plain --max-workers=2 -Pkotlin.compiler.execution.strategy=in-process -Dorg.gradle.jvmargs="-Xmx12g -XX:+UseParallelGC -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: eclosia-test-results
-          path: app/build/reports/tests/
-      - uses: actions/upload-artifact@v4
-        with:
-          name: eclosia-qa-apks
-          path: |
-            app/build/intermediates/apk/debug/*.apk
-            app/build/intermediates/apk/androidTest/debug/*.apk
-
+          flutter-version-file: .fvmrc
+          channel: stable
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      - run: dart format --output=none --set-exit-if-changed .
+      - run: flutter analyze --no-pub
+      - run: flutter test --no-pub --exclude-tags network --concurrency=2
