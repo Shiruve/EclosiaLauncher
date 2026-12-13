@@ -1,79 +1,111 @@
-name: Eclosia release
+name: Eclosia NeoStation release
 
 on:
   push:
-    tags: ['a*']
+    branches: [eclosia-neostation]
+  workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
-  group: eclosia-release
+  group: eclosia-neostation-release
   cancel-in-progress: false
 
 jobs:
   release:
     runs-on: ubuntu-latest
     timeout-minutes: 90
-    permissions:
-      contents: write
     steps:
       - uses: actions/checkout@v4
-        with:
-          submodules: recursive
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
       - uses: android-actions/setup-android@v3
-        with:
-          cmdline-tools-version: '15859902'
-          packages: 'platform-tools platforms;android-35 build-tools;35.0.0 cmake;3.22.1 ndk;27.0.12077973'
-          log-accepted-android-sdk-licenses: false
       - uses: gradle/actions/setup-gradle@v4
-      - name: Validate prompt build number
-        run: python3 scripts/eclosia-version.py --check-tag "$GITHUB_REF_NAME"
-      - name: Restore persistent signing key
+      - name: Native test dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y clang libgtk-3-dev libx11-dev libxi-dev
+          sdkmanager 'build-tools;36.0.0' 'platforms;android-36'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version-file: .fvmrc
+          channel: stable
+          cache: true
+      - name: Verify delivery version
+        run: |
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          props = dict(line.split('=', 1) for line in Path('version.properties').read_text().splitlines() if '=' in line)
+          build = int(props['build'])
+          assert build > 8
+          version = f"a{props['base']}-{build:02d}"
+          with open(os.environ['GITHUB_ENV'], 'a') as out:
+              out.write(f'ECLOSIA_VERSION={version}\nECLOSIA_BUILD={build}\n')
+          PY
+      - name: Dependencies
+        run: flutter pub get --enforce-lockfile
+      - name: Format and analysis
+        run: |
+          dart format --output=none --set-exit-if-changed .
+          flutter analyze --no-pub
+      - name: Focused release regressions
+        run: >-
+          flutter test --no-pub --concurrency=2
+          test/eclosia_library_test.dart
+          test/app_locale_test.dart
+          test/peanuts_native_launch_args_test.dart
+          test/secondary_display_state_test.dart
+          test/romm_folder_download_test.dart
+          test/romm_connection_verification_test.dart
+          test_pure/app_version_test.dart
+      - name: Restore persistent Eclosia signer
         env:
           KEYSTORE: ${{ secrets.ECLOSIA_KEYSTORE_B64 }}
           STORE_PASSWORD: ${{ secrets.ECLOSIA_STORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.ECLOSIA_KEY_PASSWORD }}
           KEY_ALIAS: ${{ secrets.ECLOSIA_KEY_ALIAS }}
-        shell: bash
         run: |
-          test -n "$KEYSTORE" && test -n "$STORE_PASSWORD" && test -n "$KEY_PASSWORD" && test -n "$KEY_ALIAS"
-          printf '%s' "$KEYSTORE" | base64 --decode > app/eclosia-release.jks
           python3 - <<'PY'
-          import os
+          import base64, os
           from pathlib import Path
+          for name in ['KEYSTORE', 'STORE_PASSWORD', 'KEY_PASSWORD', 'KEY_ALIAS']:
+              assert os.environ.get(name), f'Missing signing secret: {name}'
+          key = Path('android/app/eclosia-release.jks').resolve()
+          key.write_bytes(base64.b64decode(''.join(os.environ['KEYSTORE'].split()), validate=True))
           def escape(value):
               return value.replace('\\', '\\\\').replace('\n', '\\n').replace('\r', '\\r')
-          values = {
-              'storeFile': 'eclosia-release.jks',
-              'storePassword': os.environ['STORE_PASSWORD'],
-              'keyPassword': os.environ['KEY_PASSWORD'],
-              'keyAlias': os.environ['KEY_ALIAS'],
-          }
-          Path('keystore.properties').write_text(''.join(f'{k}={escape(v)}\n' for k, v in values.items()))
+          values = {'storeFile': str(key), 'storePassword': os.environ['STORE_PASSWORD'], 'keyPassword': os.environ['KEY_PASSWORD'], 'keyAlias': os.environ['KEY_ALIAS']}
+          Path('android/key.properties').write_text(''.join(f'{k}={escape(v)}\n' for k,v in values.items()))
           PY
-      - name: Test update rules
+      - name: Signed ARM64 APK
+        run: flutter build apk --release --no-pub --target-platform android-arm64 --android-project-arg=force-version-code-ignoring-abi=true
+      - name: Verify and package APK
         run: |
-          chmod +x gradlew
-          ./gradlew :app:testReleaseUnitTest --tests '*EclosiaVersionTest' --tests '*UpdatePromptRulesTest' --tests '*UpdateApkFilesTest' --tests '*UpdateApkSelectionTest' --tests '*PrivilegedAccessRulesTest' --tests '*NavAvailabilityTest' --tests '*EclosiaBrowserTest' --tests '*ArtworkDelegateTest' --tests '*GameArtIndexTest' --tests '*ScreenScraperArtTest' --tests '*MetadataProvidersFocusTest' --tests '*ArtPickerConfigTest' --tests '*PeanutsBuildsFlagTest' --tests '*PeanutsBuildScannerTest' --tests '*PeanutsNativeTest' --tests '*EmulatorResolverTest' --console=plain -Pkotlin.compiler.execution.strategy=in-process -Dorg.gradle.jvmargs="-Xmx12g -XX:+UseParallelGC -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8"
-      - name: Compile signed arm64 APK
-        run: ./gradlew :app:assembleRelease --console=plain --max-workers=2 -Pkotlin.compiler.execution.strategy=in-process -Dorg.gradle.jvmargs="-Xmx12g -XX:+UseParallelGC -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8"
-      - name: Prepare release files
-        shell: bash
-        run: |
-          mkdir -p dist
-          cp app/build/outputs/apk/release/app-release.apk "dist/eclosia-${GITHUB_REF_NAME}-arm64.apk"
-          cd dist
-          sha256sum *.apk > SHA256SUMS
-      - name: Publish APK
+          python3 - <<'PY'
+          import hashlib, os, re, subprocess
+          from pathlib import Path
+          apk = Path('build/app/outputs/flutter-apk/app-release.apk')
+          tools = Path(os.environ['ANDROID_HOME']) / 'build-tools/36.0.0'
+          cert = subprocess.check_output([str(tools/'apksigner'), 'verify', '--print-certs', str(apk)], text=True)
+          expected = '20239dedd1b13ee3423bb42a33a8359fbc151404354698dce01013a6f57a31c5'
+          assert expected in cert.lower(), 'Unexpected APK signing certificate'
+          badging = subprocess.check_output([str(tools/'aapt'), 'dump', 'badging', str(apk)], text=True)
+          assert "name='fr.eclosia.launcher'" in badging
+          assert f"versionCode='{os.environ['ECLOSIA_BUILD']}'" in badging
+          assert f"versionName='{os.environ['ECLOSIA_VERSION']}'" in badging
+          out = Path('dist'); out.mkdir(exist_ok=True)
+          target = out / f"eclosia-android-arm64-v8a-{os.environ['ECLOSIA_VERSION']}.apk"
+          target.write_bytes(apk.read_bytes())
+          (out/'SHA256SUMS').write_text(f'{hashlib.sha256(target.read_bytes()).hexdigest()}  {target.name}\n')
+          PY
+      - name: Publish alpha
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release create "$GITHUB_REF_NAME" dist/* --title "Eclosia Launcher $GITHUB_REF_NAME" --notes-file docs/releases/current.md --latest
+        run: gh release create "$ECLOSIA_VERSION" dist/* --target "$GITHUB_SHA" --title "Eclosia $ECLOSIA_VERSION — NeoStation" --notes-file docs/releases/current.md --latest
       - name: Remove signing material
         if: always()
-        run: rm -f app/eclosia-release.jks keystore.properties
+        run: rm -f android/key.properties android/app/eclosia-release.jks
