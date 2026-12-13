@@ -1,4 +1,6 @@
-# a0.0.1-07
+# a0.0.1-08
+
+Corrige l’import de ressources manquant dans EclosiaBrowserViewModel qui empêchait a07 de compiler. Aucun APK a07 n’a été publié. Les changements préparés pour a07 sont inclus ci-dessous, avec les mêmes limites de validation.
 
 - Corrige l’erreur Kotlin ScreenScraper qui empêchait a06 de compiler ; inclut les corrections Artwork et les améliorations visuelles préparées dans a06.
 - Ajout des raccourcis Android modernes demandés par JoiPlay, Peanuts Native et les autres applications : confirmation, icônes conservées, mise à jour par identité et lancement via Android.

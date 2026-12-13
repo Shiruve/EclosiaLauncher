@@ -1,5 +1,7 @@
 package com.nendo.argosy.ui.screens.eclosia
 
+import com.nendo.argosy.R
+
 import androidx.compose.ui.graphics.toArgb
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.ui.theme.generated.ColorTokens
