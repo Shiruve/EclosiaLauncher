@@ -8,7 +8,7 @@
     <string name="eclosia_build_files_warning">Supprimer les fichiers .nup/.nutshell détectés ? Les ROMs, sauvegardes et RomM restent. Les packs privés se suppriment depuis Peanuts.</string>
     <string name="eclosia_build_files_deleted">Fichiers de build supprimés. Les packs privés restent gérés par Peanuts.</string>
     <string name="eclosia_build_files_failed">Aucun fichier de build accessible supprimé. Gérez les builds privés dans Peanuts.</string>
-    <string name="eclosia_build_badge">BUILD</string>
+    <string name="eclosia_build_badge">NATIF</string>
     <string name="eclosia_menu">Menu</string>
     <string name="eclosia_menu_hint">↑ ↓ Sélectionner · A Ouvrir · B Retour</string>
     <string name="eclosia_sort">Trier les jeux</string>

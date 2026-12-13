@@ -26,12 +26,12 @@ Ce tableau compare les comportements observés sur Cocoon 3.12, pas seulement la
 - Peanuts `GameShortcuts.id()` documente `game-<TITLE_ID>`. Ce contrat masque le doublon d’une carte RomM connue et garde le build sur cette carte. Aucun rapprochement approximatif par titre.
 - Les builds .nup et entrées .nutshell sont recherchés dans les dossiers Switch et le dossier de build configurable. Le résolveur commun au lancement et aux chemins d’émulateur préfère le build détecté au défaut de plateforme, en respectant le choix propre au jeu.
 - La suppression de fichiers de build ne concerne que les fichiers scannés, dont l’identifiant est relu avant suppression. Ni dumps, ni saves, ni dossier arbitraire, ni suppression serveur. Les packs privés Android restent sous le contrôle de Peanuts : cette action ne constitue pas une désinstallation complète du build.
-- Les raccourcis Peanuts seuls se lancent via Android. Les jeux associés gardent leur fiche et la commande native par title_id. La synchronisation des sauvegardes RomM héritée reste à vérifier sur le serveur utilisateur.
+- Les raccourcis Peanuts seuls se lancent via Android. Les jeux associés gardent leur fiche et la commande native par title_id. Le badge NATIF indique ce chemin de lancement : un raccourci ne prouve pas que le pack est compilé. Si une préparation manque, Peanuts ouvre sa fiche pour la terminer. La synchronisation des sauvegardes RomM héritée reste à vérifier sur le serveur utilisateur.
 
 ## Acceptation sur la Thor
 
 1. En accueil Eclosia : créer deux fois le même raccourci JoiPlay ; une carte, même icône, jeu correct après redémarrage.
-2. Créer le raccourci Peanuts d’un jeu déjà dans RomM ; une carte Switch, badge BUILD et Jouer sans télécharger la ROM.
+2. Créer le raccourci Peanuts d’un jeu déjà dans RomM ; une carte Switch, badge NATIF et Jouer sans télécharger la ROM.
 3. Vérifier le lancement par title_id et le retour, puis un jeu sans entrée RomM.
 4. Choisir explicitement un autre émulateur pour ce jeu : ce choix reste prioritaire.
 5. Supprimer des fichiers de build de test ; vérifier ROM, sauvegarde, autre build et entrée RomM intacts. Les packs privés restent dans Peanuts.

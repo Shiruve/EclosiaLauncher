@@ -8,7 +8,7 @@
     <string name="eclosia_build_files_warning">Delete the scanned .nup/.nutshell files? ROMs, saves and RomM stay. Private packs must be removed in Peanuts.</string>
     <string name="eclosia_build_files_deleted">Build entry files removed. Private packs remain managed by Peanuts.</string>
     <string name="eclosia_build_files_failed">No accessible build file was removed. Manage private builds in Peanuts.</string>
-    <string name="eclosia_build_badge">BUILD</string>
+    <string name="eclosia_build_badge">NATIVE</string>
     <string name="eclosia_menu">Menu</string>
     <string name="eclosia_menu_hint">↑ ↓ Select · A Open · B Back</string>
     <string name="eclosia_sort">Sort games</string>

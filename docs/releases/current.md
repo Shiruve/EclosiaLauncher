@@ -4,7 +4,7 @@
 - Ajout des raccourcis Android modernes demandés par JoiPlay, Peanuts Native et les autres applications : confirmation, icônes conservées, mise à jour par identité et lancement via Android.
 - Dossier JoiPlay pour ses raccourcis. Les raccourcis Peanuts documentés sont rapprochés des jeux Switch par identifiant, sans nouvelle carte lorsqu’un jeu de bibliothèque correspond. Sinon, ils restent visibles dans Switch ou un dossier Peanuts Native.
 - Un build natif détecté devient prioritaire sur l’émulateur de plateforme ; le choix explicite d’un autre émulateur pour ce jeu reste prioritaire.
-- Badge BUILD, menu de sélection, retrait des raccourcis et suppression confirmée des fichiers de build accessibles (.nup/.nutshell). ROMs, sauvegardes et serveur RomM conservés. Les packs privés restent gérés dans Peanuts.
+- Badge NATIF, menu de sélection, retrait des raccourcis et suppression confirmée des fichiers de build accessibles (.nup/.nutshell). ROMs, sauvegardes et serveur RomM conservés. Les packs privés restent gérés dans Peanuts.
 - Menu latéral, tri persistant (nom, dernière session, temps joué, date d’ajout), disposition de 2 à 6 lignes, commandes X/Y et tactile. Fond configurable du thème conservé.
 
 Eclosia doit être l’accueil Android par défaut pour recevoir les raccourcis. Depuis JoiPlay, utiliser Ajouter à l’accueil ; les raccourcis épinglés dans un autre lanceur doivent être recréés. Les anciens broadcasts INSTALL_SHORTCUT ne sont pas pris en charge.
