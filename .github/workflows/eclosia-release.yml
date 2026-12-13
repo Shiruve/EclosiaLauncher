@@ -45,9 +45,12 @@ jobs:
           props = dict(line.split('=', 1) for line in Path('version.properties').read_text().splitlines() if '=' in line)
           build = int(props['build'])
           assert build > 8
+          offset = int(props['androidVersionCodeOffset'])
+          code = offset + build
+          assert offset >= 3000000 and code > 3000008, 'Must update the published Argosy APK'
           version = f"a{props['base']}-{build:02d}"
           with open(os.environ['GITHUB_ENV'], 'a') as out:
-              out.write(f'ECLOSIA_VERSION={version}\nECLOSIA_BUILD={build}\n')
+              out.write(f'ECLOSIA_VERSION={version}\nECLOSIA_BUILD={build}\nECLOSIA_VERSION_CODE={code}\n')
           PY
       - name: Dependencies
         run: flutter pub get --enforce-lockfile
@@ -56,6 +59,10 @@ jobs:
           dart format --output=none --set-exit-if-changed .
           flutter analyze --no-pub
       - name: Focused release regressions
+        run: |
+          javac -d "$RUNNER_TEMP/eclosia-home-tests" android/app/src/main/java/com/neogamelab/neostation/HomeOwnershipState.java tool/tests/HomeOwnershipStateTest.java
+          java -ea -cp "$RUNNER_TEMP/eclosia-home-tests" HomeOwnershipStateTest
+      - name: Flutter release regressions
         run: >-
           flutter test --no-pub --concurrency=2
           test/eclosia_library_test.dart
@@ -98,7 +105,7 @@ jobs:
           assert expected in cert.lower(), 'Unexpected APK signing certificate'
           badging = subprocess.check_output([str(tools/'aapt'), 'dump', 'badging', str(apk)], text=True)
           assert "name='fr.eclosia.launcher'" in badging
-          assert f"versionCode='{os.environ['ECLOSIA_BUILD']}'" in badging
+          assert f"versionCode='{os.environ['ECLOSIA_VERSION_CODE']}'" in badging
           assert f"versionName='{os.environ['ECLOSIA_VERSION']}'" in badging
           out = Path('dist'); out.mkdir(exist_ok=True)
           target = out / f"eclosia-android-arm64-v8a-{os.environ['ECLOSIA_VERSION']}.apk"
