@@ -1,20 +1,34 @@
 version: 2
 updates:
-  - package-ecosystem: "gradle"
+  - package-ecosystem: "pub"
     directory: "/"
     schedule:
       interval: "weekly"
-    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+    allow:
+      - dependency-type: "direct"
+    ignore:
+      - dependency-name: "*"
+        update-types:
+          - "version-update:semver-major"
+      # Held on the 2.4 line until the Flutter 3.50 upgrade (NEO-249, NEO-242).
+      - dependency-name: "shared_preferences_android"
+        versions:
+          - ">=2.5.0"
     groups:
-      androidx:
+      pub-dependencies:
         patterns:
-          - "androidx.*"
-      kotlin:
-        patterns:
-          - "org.jetbrains.kotlin*"
+          - "*"
 
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
       interval: "weekly"
-    open-pull-requests-limit: 3
+    labels:
+      - "dependencies"
+      - "ci"
+    groups:
+      github-actions:
+        patterns:
+          - "*"

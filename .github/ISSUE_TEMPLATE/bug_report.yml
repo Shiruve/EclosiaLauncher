@@ -1,72 +1,68 @@
 name: Bug Report
-description: Report a bug to help improve Argosy
-labels: ["bug"]
+description: Report an error or unexpected behavior
+title: "[BUG] "
+labels: ["bug", "triage"]
 body:
-  - type: input
-    id: device
+  - type: markdown
     attributes:
-      label: Device
-      description: Make and model.
-      placeholder: Retroid Pocket 5, AYN Thor, Anbernic RG556
+      value: |
+        Thank you for reporting a bug. Please fill out the information below.
+  - type: input
+    id: version
+    attributes:
+      label: NeoStation Version
+      description: What version are you using? (Check in Settings > About)
+      placeholder: "e.g. 0.8.0+86"
     validations:
       required: true
-  - type: input
-    id: android-version
+  - type: dropdown
+    id: platform
     attributes:
-      label: Android version
-      placeholder: Android 13
-    validations:
-      required: true
-  - type: input
-    id: argosy-version
-    attributes:
-      label: Argosy version
-      description: Shown in Settings > About.
-      placeholder: 3.0.1
+      label: Platform
+      description: Which operating system does this occur on?
+      options:
+        - Windows
+        - Linux
+        - macOS
+        - Android
+        - Other
     validations:
       required: true
   - type: textarea
     id: description
     attributes:
-      label: Bug description
-      description: What went wrong.
+      label: Bug Description
+      description: Clearly describe what is happening.
     validations:
       required: true
   - type: textarea
-    id: steps
+    id: reproduction
     attributes:
-      label: Steps to reproduce
+      label: Steps to Reproduce
+      description: List the steps to reproduce the error.
       placeholder: |
         1. Go to '...'
-        2. Select '...'
-        3. Press '...'
+        2. Click on '...'
+        3. See the error
     validations:
       required: true
   - type: textarea
     id: expected
     attributes:
-      label: Expected behavior
-    validations:
-      required: true
-  - type: textarea
-    id: actual
-    attributes:
-      label: Actual behavior
+      label: Expected Behavior
+      description: What should have happened?
     validations:
       required: true
   - type: textarea
     id: logs
     attributes:
-      label: Logs
-      description: |
-        Reproduce the bug, then open Settings > About > Export Diagnostics. It saves a file to Download/Argosy with accounts and server addresses removed. Drag that file in here. If you can't export one, say why.
-    validations:
-      required: true
-  - type: textarea
-    id: screenshots
+      label: Logs / Screenshots
+      description: If you have logs or screenshots, paste them here.
+      render: shell
+  - type: checkboxes
+    id: terms
     attributes:
-      label: Screenshots or video
-  - type: textarea
-    id: context
-    attributes:
-      label: Additional context
+      label: Confirmations
+      options:
+        - label: I have searched existing issues and did not find a similar one.
+          required: true
