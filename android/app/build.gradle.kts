@@ -52,8 +52,11 @@ android {
         minSdk = 26
         targetSdk = flutter.targetSdkVersion
         val eclosiaVersion = Properties().apply { rootProject.file("../version.properties").inputStream().use { load(it) } }
-        versionCode = eclosiaVersion.getProperty("build").toInt()
-        versionName = "a${eclosiaVersion.getProperty("base")}-${versionCode.toString().padStart(2, '0')}"
+        val eclosiaBuild = eclosiaVersion.getProperty("build").toInt()
+        // The published Argosy a08 APK used 3000008, even though its label was a08.
+        // Retain that range so Android accepts the new frontend as an update.
+        versionCode = eclosiaVersion.getProperty("androidVersionCodeOffset").toInt() + eclosiaBuild
+        versionName = "a${eclosiaVersion.getProperty("base")}-${eclosiaBuild.toString().padStart(2, '0')}"
     }
 
     buildTypes {

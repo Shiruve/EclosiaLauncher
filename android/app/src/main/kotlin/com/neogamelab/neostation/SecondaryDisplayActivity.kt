@@ -218,7 +218,7 @@ class SecondaryDisplayActivity : Activity() {
             // Detach before the engine goes, as the Presentation did.
             view.detachFromFlutterEngine()
         }
-        finish()
+        finishAndRemoveTask()
         BottomScreenEngine.release()
     }
 

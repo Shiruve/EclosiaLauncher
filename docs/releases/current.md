@@ -1,9 +1,11 @@
-# Eclosia a0.0.1-09 — nouvelle base NeoStation
+# Eclosia a0.0.1-10 — correction de l’installation
 
-Première livraison de la branche `eclosia-neostation`. L’ancienne base Argosy reste sur `main` et `legacy/argosy-a0.0.1-08`.
+Corrige le refus d’installation en mise à jour de l’ancienne base Argosy. L’APK a08 publié portait le numéro Android interne 3000008 ; l’a09 utilisait 9, ce qui constituait une rétrogradation. L’a10 utilise 3000010, avec la même identité et la même clé de signature Eclosia. La pipeline vérifie désormais cette continuité avant publication.
 
-Accueil inspiré de Cocoon, grille horizontale trois lignes, bibliothèque prévue en bas et hero/fiche interactive en haut. RomM rejoint la liste de jeux ; les builds Peanuts connus remplacent leur représentation distante au lancement. Les identifiants manquants peuvent être associés manuellement. Réception des raccourcis Android modernes JoiPlay/Peanuts avec confirmation. Fond, icône, bannière et logo importables.
+L’installation doit pouvoir se faire par l’updater ou en ouvrant l’APK, sans désinstaller Eclosia. L’ancienne base reste sur `main` et `legacy/argosy-a0.0.1-08`.
 
-Les mises à jour gardent l’identité et la signature Eclosia. L’installation remplace l’APK Eclosia, mais ne migre pas ses réglages Argosy vers NeoStation. Aucune installation automatique sur la console. Lire le README avant essai ; deux écrans, lancement/sauvegardes Peanuts-RomM et raccourcis JoiPlay restent à valider sur matériel.
+Corrige également la libération de l’écran secondaire lorsqu’Eclosia perd le rôle d’accueil Android : fermeture du panneau et désactivation de son entrée SECONDARY_HOME, sans restauration automatique en arrière-plan. La fermeture de l’activité principale nettoie aussi sa tâche secondaire. Ce correctif concerne Eclosia, pas l’APK officiel NeoStation installé séparément. Validation sur Thor encore nécessaire.
+
+Conserve l’accueil inspiré de Cocoon, la bibliothèque prévue en bas et le hero/fiche en haut, RomM et les intégrations Peanuts/JoiPlay de la nouvelle branche. Le changement de base ne migre toujours pas les réglages Argosy vers NeoStation. Aucune installation automatique sur la console. Deux écrans, lancement/sauvegardes Peanuts-RomM et raccourcis JoiPlay restent à valider sur matériel.
 
 La suppression locale conserve sauvegardes et serveur ; les packs privés Peanuts ne sont pas désinstallés par Eclosia. Les anciens raccourcis INSTALL_SHORTCUT ne sont pas pris en charge. La reproduction complète de Cocoon n’est pas attestée.

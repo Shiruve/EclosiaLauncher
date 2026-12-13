@@ -4,7 +4,9 @@ Frontend Android personnel pour AYN Thor, dérivé de [NeoStation](https://githu
 
 L’ancienne base Argosy est conservée sur `main` et `legacy/argosy-a0.0.1-08`. Cette branche remplace le contenu du frontend, sans effacer ces références. Les instructions et crédits amont restent dans [README.neostation.md](README.neostation.md) et [LICENSE.md](LICENSE.md).
 
-## Première version : a0.0.1-09
+## Version actuelle : a0.0.1-10
+
+L’a10 corrige le refus de mise à jour depuis Argosy : le numéro Android publié de l’a08 était 3000008, et l’a09 l’avait abaissé à 9. Le numéro interne reprend désormais la formule `3000000 + build`, soit 3000010 pour l’a10. La signature Eclosia reste identique ; aucune désinstallation n’est nécessaire pour cette correction. Les fonctionnalités ci-dessous ont été introduites avec la nouvelle base a09.
 
 - Accueil sombre et pointillé, police Nunito, coins lumineux, icônes et heroes du thème Shiru, sans cadre ajouté autour des illustrations.
 - Grille horizontale de trois lignes, réglable de deux à six. Dossiers par plateforme, jeux et raccourcis dans les mêmes vues.

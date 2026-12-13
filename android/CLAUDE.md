@@ -1,5 +1,7 @@
 # Android native layer — CLAUDE.md
 
+**Eclosia HOME handoff.** MainActivity observes preferred-activity changes and rechecks the public HOME role on lifecycle transitions. Losing HOME disables SECONDARY_HOME, closes the secondary task and cancels focus retries. Only regaining HOME or explicitly launching Eclosia can permit restoration again. A normal game/app launch must keep the secondary screen. HomeOwnershipState has a standalone Java assertion test under tool/tests. The secondary activity is also closed when MainActivity is destroyed; do not restore the old isFinishing/isDestroyed early return in onCloseSubScreen.
+
 Applies to `MainActivity.kt`, `SecondaryDisplayActivity.kt`, `SecondaryAppsPresentation.kt`, and the Android manifests.
 Moved out of the root `CLAUDE.md` so it loads when you work under `android/` rather than in every session.
 

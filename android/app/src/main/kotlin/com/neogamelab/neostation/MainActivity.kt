@@ -108,6 +108,70 @@ class MainActivity: MultiDisplayFlutterActivity(), GamepadsCompatibleActivity {
     // pickers). onUserLeaveHint also fires for those, and they must keep the
     // bottom screen (Now Playing) instead of being mistaken for Home.
     private var lastOutboundLaunchAt = 0L
+    private val homeOwnership = HomeOwnershipState()
+    private var homeChangeReceiver: android.content.BroadcastReceiver? = null
+    private val homeChangeHandler = Handler(Looper.getMainLooper())
+
+    private fun resolveHomeOwnership(): Boolean? = try {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val roles = getSystemService(android.app.role.RoleManager::class.java)
+            if (roles != null && roles.isRoleAvailable(android.app.role.RoleManager.ROLE_HOME)) {
+                roles.isRoleHeld(android.app.role.RoleManager.ROLE_HOME)
+            } else {
+                packageManager.resolveActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), 0)
+                    ?.activityInfo?.packageName?.let { it == packageName }
+            }
+        } else {
+            packageManager.resolveActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), 0)
+                ?.activityInfo?.packageName?.let { it == packageName }
+        }
+    } catch (e: Exception) {
+        android.util.Log.w("MainActivity", "Cannot resolve HOME ownership: ${e.message}")
+        null
+    }
+
+    /** Runs while paused too: changing HOME in Settings must release both windows. */
+    private fun syncHomeOwnership(): Boolean {
+        val wasReleased = !homeOwnership.isSecondaryAllowed
+        if (homeOwnership.update(resolveHomeOwnership())) {
+            focusRetry?.let { focusRetryHandler.removeCallbacks(it) }
+            setSecondaryHomeEnabled(false)
+            bottomScreenHiddenForHome = false
+            presentationHiddenForHome = false
+            presentationHiddenForApp = false
+            onCloseSubScreen()
+        } else if (wasReleased && homeOwnership.isSecondaryAllowed && !isSecondaryDisplayHiddenInDb()) {
+            setSecondaryDisplayVisible(true)
+        }
+        return homeOwnership.isSecondaryAllowed
+    }
+
+    private fun registerHomeChangeReceiver() {
+        val receiver = object : android.content.BroadcastReceiver() {
+            override fun onReceive(context: android.content.Context?, intent: Intent?) {
+                syncHomeOwnership()
+                // Package preferences and the HOME role may settle asynchronously.
+                homeChangeHandler.removeCallbacksAndMessages(null)
+                homeChangeHandler.postDelayed({ if (!isDestroyed && !isFinishing) syncHomeOwnership() }, 500L)
+            }
+        }
+        // Platform broadcast, hidden as an SDK constant; no hidden API calls.
+        val filter = android.content.IntentFilter("android.intent.action.ACTION_PREFERRED_ACTIVITY_CHANGED")
+        androidx.core.content.ContextCompat.registerReceiver(this, receiver, filter,
+            androidx.core.content.ContextCompat.RECEIVER_EXPORTED)
+        homeChangeReceiver = receiver
+        syncHomeOwnership()
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        syncHomeOwnership()
+        if (intent.action == Intent.ACTION_MAIN && intent.hasCategory(Intent.CATEGORY_LAUNCHER)) {
+            homeOwnership.explicitOpen()
+            if (!isSecondaryDisplayHiddenInDb()) setSecondaryDisplayVisible(true)
+        }
+        syncHomeOwnership()
+    }
 
     // Usar directorio por defecto para cores; no verificar existencia por permisos
     private fun getDefaultLibretroDirectory(retroArchPackage: String): String {
@@ -130,6 +194,7 @@ class MainActivity: MultiDisplayFlutterActivity(), GamepadsCompatibleActivity {
      * versions keep the plugin's Presentation. See that class for why.
      */
     override fun launchSubScreen(display: Display) {
+        if (!syncHomeOwnership()) return
         if (!SecondaryDisplayActivity.isSupported) {
             super.launchSubScreen(display)
             return
@@ -143,7 +208,8 @@ class MainActivity: MultiDisplayFlutterActivity(), GamepadsCompatibleActivity {
 
     /** Starts (or brings back) the bottom-screen activity on [display]. */
     private fun startBottomScreen(display: Display) {
-        setSecondaryHomeEnabled(true)
+        if (!syncHomeOwnership()) return
+        setSecondaryHomeEnabled(homeOwnership.ownsHome())
         val existing = SecondaryDisplayActivity.instance
         if (existing != null && existing.displayId == display.displayId) return
         try {
@@ -247,6 +313,7 @@ class MainActivity: MultiDisplayFlutterActivity(), GamepadsCompatibleActivity {
         clearStaleSecondaryNowPlaying()
         current = java.lang.ref.WeakReference(this)
         screensSwapped = SecondaryDisplayActivity.isSupported && areScreensSwappedInDb()
+        homeOwnership.update(resolveHomeOwnership())
         super.onCreate(savedInstanceState)
 
         // Keep Android's soft-input resize contract intact.  With decor fitting
@@ -274,6 +341,7 @@ class MainActivity: MultiDisplayFlutterActivity(), GamepadsCompatibleActivity {
         }
 
         registerScreenStateReceiver()
+        registerHomeChangeReceiver()
     }
 
     /// Listens for the device screen turning on/off and mirrors it into the
@@ -360,6 +428,9 @@ class MainActivity: MultiDisplayFlutterActivity(), GamepadsCompatibleActivity {
     }
 
     override fun onDestroy() {
+        homeChangeHandler.removeCallbacksAndMessages(null)
+        homeChangeReceiver?.let { runCatching { unregisterReceiver(it) } }
+        homeChangeReceiver = null
         // Give the main engine back to this activity's view before it goes, so
         // a swapped bottom screen never keeps drawing a destroyed engine.
         SecondaryDisplayActivity.instance?.screenView()?.let { onBottomScreenClosing(SecondaryDisplayActivity.instance!!, it) }
@@ -823,6 +894,7 @@ class MainActivity: MultiDisplayFlutterActivity(), GamepadsCompatibleActivity {
     }
 
     private fun setSecondaryDisplayVisible(visible: Boolean) {
+        if (visible && !syncHomeOwnership()) return
         if (SecondaryDisplayActivity.isSupported) {
             if (visible) {
                 val dm = getSystemService(android.content.Context.DISPLAY_SERVICE) as android.hardware.display.DisplayManager
@@ -1111,6 +1183,10 @@ class MainActivity: MultiDisplayFlutterActivity(), GamepadsCompatibleActivity {
 
     /** The bottom screen just created its view: apply the swap and focus roles. */
     internal fun onBottomScreenReady(bottom: SecondaryDisplayActivity) {
+        if (!syncHomeOwnership()) {
+            if (!bottom.isFinishing) bottom.close()
+            return
+        }
         applyScreenSwap()
         if (!screensSwapped) focusMainUi("bottom screen ready")
     }
@@ -1120,6 +1196,10 @@ class MainActivity: MultiDisplayFlutterActivity(), GamepadsCompatibleActivity {
      * game has just closed: end a game session it was tracking.
      */
     internal fun onBottomScreenResumed(bottom: SecondaryDisplayActivity, wasCovered: Boolean) {
+        if (!syncHomeOwnership()) {
+            if (!bottom.isFinishing) bottom.close()
+            return
+        }
         if (wasCovered && gameOnOtherDisplay && bottomScreenTracksGame) {
             finishGameOnOtherDisplay(exact = true)
         }
@@ -1247,12 +1327,14 @@ class MainActivity: MultiDisplayFlutterActivity(), GamepadsCompatibleActivity {
      * a game or app covers either screen, since it owns the gamepad then.
      */
     private fun focusMainUi(reason: String) {
+        if (!homeOwnership.isSecondaryAllowed) return
         if (gameOnOtherDisplay || isMainUiCovered()) return
         focusTaskOf(mainUiActivity() ?: return)
         focusRetry?.let { focusRetryHandler.removeCallbacks(it) }
         var attempt = 0
         val retry = object : Runnable {
             override fun run() {
+                if (!homeOwnership.isSecondaryAllowed) return
                 val bottom = SecondaryDisplayActivity.instance
                 val onBottom = mainUiOnBottom()
                 val wanted = mainUiActivity() ?: return
@@ -1424,12 +1506,12 @@ class MainActivity: MultiDisplayFlutterActivity(), GamepadsCompatibleActivity {
         super.onCloseSubScreen()
         // The plugin calls this when the display goes away, or when this
         // activity is destroyed: the bottom-screen activity goes with it.
-        if (isFinishing || isDestroyed) return
         SecondaryDisplayActivity.instance?.close()
     }
 
     /** Brings back the bottom screen hidden when the user left with Home. */
     private fun restoreSecondaryAfterHome() {
+        if (!syncHomeOwnership()) return
         if (bottomScreenHiddenForHome) {
             bottomScreenHiddenForHome = false
             SecondaryDisplayActivity.instance?.let { bottom ->
@@ -1448,6 +1530,7 @@ class MainActivity: MultiDisplayFlutterActivity(), GamepadsCompatibleActivity {
 
     override fun onPause() {
         super.onPause()
+        syncHomeOwnership()
         isTopCovered = true
         SecondaryDisplayActivity.instance?.applyFocusRole()
         // Cuando la app va a segundo plano (RetroArch se abre), registrar el timestamp si no existe
@@ -1458,6 +1541,7 @@ class MainActivity: MultiDisplayFlutterActivity(), GamepadsCompatibleActivity {
 
     override fun onResume() {
         super.onResume()
+        syncHomeOwnership()
         isTopCovered = false
         SecondaryDisplayActivity.instance?.applyFocusRole()
 
@@ -1762,6 +1846,7 @@ class MainActivity: MultiDisplayFlutterActivity(), GamepadsCompatibleActivity {
 
     /** Restores the Now Playing Presentation hidden by [hideSecondaryForApp]. */
     private fun restoreSecondaryAfterApp() {
+        if (!homeOwnership.isSecondaryAllowed) return
         if (!presentationHiddenForApp) return
         presentationHiddenForApp = false
         try {

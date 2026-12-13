@@ -26,4 +26,38 @@ void main() {
       reason: 'Installed updater version and release label must agree',
     );
   });
+  test(
+    'delivery updates the published Argosy APK without a version downgrade',
+    () {
+      final properties = Map.fromEntries(
+        File('version.properties')
+            .readAsLinesSync()
+            .where((line) => line.contains('='))
+            .map((line) {
+              final separator = line.indexOf('=');
+              return MapEntry(
+                line.substring(0, separator),
+                line.substring(separator + 1),
+              );
+            }),
+      );
+      final build = int.parse(properties['build']!);
+      final code = int.parse(properties['androidVersionCodeOffset']!) + build;
+      final version = File('pubspec.yaml')
+          .readAsLinesSync()
+          .firstWhere((line) => line.startsWith('version:'))
+          .substring(8)
+          .trim();
+      expect(
+        code,
+        greaterThan(3000008),
+        reason: 'Actual versionCode of the published a08 APK',
+      );
+      expect(int.parse(version.split('+').last), code);
+      expect(
+        appVersionLabel,
+        'a${properties['base']}-${build.toString().padLeft(2, '0')}',
+      );
+    },
+  );
 }

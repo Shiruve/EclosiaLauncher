@@ -3,7 +3,7 @@
 ## Eclosia fork
 
 - Repository: Shiruve/EclosiaLauncher. This branch is `eclosia-neostation`; `main` and `legacy/argosy-a0.0.1-08` preserve the Argosy version.
-- Version source: `version.properties`, a0.0.1-XX; one increment per prompt delivery, never per internal compile attempt. Android versionCode must remain the Eclosia build number, never upstream NeoStation's 3002.
+- Version source: `version.properties`, a0.0.1-XX; one increment per prompt delivery, never per internal compile attempt. Android versionCode is `androidVersionCodeOffset + build`, with offset 3000000 to update the actually published Argosy a08 APK (3000008). Never reset it to the label/build number or upstream NeoStation's 3002. Disable Flutter's additional ABI version-code multiplier.
 - Keep `fr.eclosia.launcher` and the existing Eclosia signing certificate for updates. Never publish a debug-signed release. Preserve upstream GPL and credits.
 - Main Flutter engine/library belongs on the lower panel by default; secondary presentation/interactive details on the upper panel. Cross-engine actions must carry the current selection/session identity and reject duplicates/stale targets.
 - Keep game art separate by type; never use the first screenshot as a hero. Preserve original icon borders and the dotted backdrop. Official/user-provided art only.

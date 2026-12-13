@@ -15,7 +15,7 @@ workspace:
   - packages/gamepads_windows
   - packages/sub_screen
 
-version: 0.0.1-alpha.9+9
+version: 0.0.1-alpha.10+3000010
 
 environment:
   sdk: '>=3.13.0 <4.0.0'
